@@ -19,25 +19,25 @@ test("n8n automation is blocked while the former cloud worker is unavailable", (
   assert.doesNotMatch(agent.statusReason, /instance and orchestrator are online/i)
 })
 
-test("marketing audit remains Beta and accurately states checkout is paused pending fresh paid proof", () => {
+test("marketing audit remains Beta with sales paused pending owner approval and fresh paid proof", () => {
   const agent = getAgent("marketing-audit-agent")
   assert.ok(agent)
   assert.equal(agent.status, "beta")
   assert.equal(agent.launchHref, "/quick-marketing-audit")
-  assert.match(agent.statusReason, /\$49 Quick Marketing Audit offer/i)
-  assert.match(agent.statusReason, /native fulfillment path/i)
-  assert.match(agent.statusReason, /fresh real paid production fulfillment is re-verified/i)
+  assert.match(agent.statusReason, /\$49 public checkout path/i)
+  assert.match(agent.statusReason, /native AMS fulfillment/i)
+  assert.match(agent.statusReason, /fresh real paid production fulfillment has not yet been re-verified/i)
   assert.match(agent.nextMilestone, /first fresh real paid production audit/i)
-  assert.match(agent.statusReason, /checkout is currently paused/i)
+  assert.match(agent.statusReason, /public sales are currently paused/i)
 })
 
 test("agent sales pages use lifecycle-aware commercial language", () => {
   const pageSource = readFileSync(new URL("../app/agents/[slug]/page.tsx", import.meta.url), "utf8")
-  assert.match(pageSource, /getAgentSalesOffer\(agent, isSubscriptionCheckoutEnabled\(\)\)/)
+  assert.match(pageSource, /getAgentSalesOffer\(agent, subscriptionCheckoutLive, auditCheckoutLive\)/)
 
   const live = getAgent("content-agent")
   assert.ok(live)
-  const liveOffer = getAgentSalesOffer(live, true)
+  const liveOffer = getAgentSalesOffer(live, true, true)
   assert.equal(liveOffer.mode, "subscription")
   assert.equal(liveOffer.label, "Available now")
   assert.equal(liveOffer.secondaryLabel, "Open this agent")
@@ -47,14 +47,14 @@ test("agent sales pages use lifecycle-aware commercial language", () => {
     (agent) => agent.status === "beta" && agent.slug !== "marketing-audit-agent" && agent.launchHref && !agent.internal,
   )
   assert.ok(controlledBeta)
-  const betaOffer = getAgentSalesOffer(controlledBeta)
+  const betaOffer = getAgentSalesOffer(controlledBeta, true, true)
   assert.equal(betaOffer.mode, "beta")
   assert.equal(betaOffer.label, "Controlled beta")
   assert.equal(betaOffer.price, "Not sold as a standalone product")
 
   const roadmap = agents.find((agent) => agent.status === "planned")
   assert.ok(roadmap)
-  const roadmapOffer = getAgentSalesOffer(roadmap)
+  const roadmapOffer = getAgentSalesOffer(roadmap, true, true)
   assert.equal(roadmapOffer.mode, "roadmap")
   assert.equal(roadmapOffer.price, "Not for sale yet")
 })

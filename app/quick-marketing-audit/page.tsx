@@ -72,7 +72,7 @@ export default async function QuickMarketingAuditPage() {
               </span>
               <span className="inline-flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-primary" />
-                One-time purchase. No subscription.
+                {checkoutReady ? "One-time purchase. No subscription." : "Inquiry only. No orders or payments."}
               </span>
             </div>
           </div>
@@ -103,7 +103,7 @@ export default async function QuickMarketingAuditPage() {
                 <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
                   <p className="font-medium">Checkout is temporarily paused.</p>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    Checkout is currently paused while fulfillment is re-verified. No payment is accepted until verification is complete.
+                    Checkout is currently paused while fulfillment is re-verified. No payment is accepted until verification is complete. Business readiness and owner approval are also required.
                   </p>
                   <a className="mt-3 inline-block font-medium text-primary underline" href="mailto:kimberleyaversbiz@gmail.com?subject=AMS%20%2449%20Marketing%20Audit%20Inquiry">Ask about availability by email</a>
                 </div>
@@ -149,7 +149,7 @@ export default async function QuickMarketingAuditPage() {
             </CardHeader>
             <CardContent className="space-y-4 text-sm text-muted-foreground">
               <p>
-                AMS is bringing its agent platform online in controlled stages. This audit is intended to provide the listed deliverables when available; fulfillment must be re-verified before checkout resumes.
+                AMS is bringing its agent platform online in controlled stages. This audit is intended to provide the listed deliverables when available; business readiness, fulfillment verification and separate owner approval are required before checkout resumes.
               </p>
               <p>
                 The offer scope does not imply that every AMS agent is autonomous or production-ready. Review the availability notice above before planning a purchase.

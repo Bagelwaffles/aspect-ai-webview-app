@@ -23,7 +23,7 @@ test("unverified shared video is hidden while every agent keeps its verified sal
   }
 })
 
-test("missing video shows an accessible fallback instead of an unverified iframe", () => {
+test("missing video is omitted instead of displaying an unverified iframe", () => {
   const salesPageSource = readFileSync(join(process.cwd(), "app/agents/[slug]/page.tsx"), "utf8")
   assert.match(salesPageSource, /offer\.videoEmbedUrl\s*\?/)
   assert.doesNotMatch(salesPageSource, /Video preview currently unavailable/)
@@ -87,11 +87,15 @@ test("Marketing Audit preserves the $49 offer route without implying checkout is
 
   const offer = getAgentSalesOffer(audit)
   assert.equal(offer.mode, "one-time")
-  assert.equal(offer.label, "Availability check")
-  assert.equal(offer.price, "$49 one-time offer")
-  assert.equal(offer.primaryLabel, "Check current availability")
+  assert.equal(offer.label, "Checkout paused")
+  assert.equal(offer.price, "$49 one-time")
+  assert.equal(offer.primaryLabel, "Review the $49 audit offer")
   assert.equal(offer.primaryHref, "/quick-marketing-audit")
-  assert.match(offer.detail, /checkout is currently paused/i)
+  assert.match(offer.detail, /checkout is paused and no payment is accepted/i)
+  const available = getAgentSalesOffer(audit, false, true)
+  assert.equal(available.label, "Public paid service")
+  assert.equal(available.primaryLabel, "Buy the $49 audit")
+  assert.equal(available.primaryHref, offer.primaryHref)
   assert.doesNotMatch(offer.primaryLabel, /buy|purchase|checkout/i)
 })
 
@@ -115,10 +119,11 @@ test("paused Quick Marketing Audit availability is stated consistently across pu
   const salesLayout = readFileSync(join(process.cwd(), "app/agents/[slug]/layout.tsx"), "utf8")
   const auditPage = readFileSync(join(process.cwd(), "app/quick-marketing-audit/page.tsx"), "utf8")
 
-  assert.match(agentStore, /Quick Marketing Audit[^.]*checkout is currently paused/i)
+  assert.match(agentStore, /Quick Marketing Audit[^.]*checkout is currently paused unless the separate audit launch gates pass/i)
   assert.match(salesPage, /Review current availability/)
   assert.match(salesPage, /Purchase when available/)
-  assert.doesNotMatch(salesPage, /Start the \$49 order|Use the existing secure Quick Marketing Audit checkout/)
+  assert.match(salesPage, /mode === "one-time" && auditCheckoutLive/)
+  assert.match(salesPage, /await isQuickAuditRuntimeLaunchEnabled\(\)/)
   assert.doesNotMatch(salesLayout, /verified AMS purchase path/)
   assert.match(auditPage, /Checkout is temporarily paused\./)
 })

@@ -72,6 +72,8 @@ test("new payment gates are distinct from content execution and fail closed by d
   assert.match(read("lib/server/quick-audit-runtime.ts"), /NEXT_PUBLIC_AMS_QUICK_AUDIT_CHECKOUT_ENABLED[^\n]*return false/)
   assert.match(read("lib/server/credit-topup-checkout.ts"), /NEXT_PUBLIC_AMS_CREDIT_TOPUP_CHECKOUT_ENABLED/)
   assert.match(read("app/page.tsx"), /isSubscriptionCheckoutEnabled\(\)/)
+  assert.match(read("app/contact/page.tsx"), /await isQuickAuditRuntimeLaunchEnabled\(\)/)
+  assert.match(read("app/agents/[slug]/page.tsx"), /getAgentSalesOffer\(agent, subscriptionCheckoutLive, auditCheckoutLive\)/)
   assert.match(read("app/pricing/page.tsx"), /isSubscriptionCheckoutEnabled\(\)/)
   assert.match(read("app/agents/page.tsx"), /NEXT_PUBLIC_AMS_SUBSCRIPTION_CHECKOUT_ENABLED/)
 })

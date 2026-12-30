@@ -13,6 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { agents, getAgent, statusMeta } from "../agentCatalog"
 import { getAgentSalesOffer, getCategoryOutcome } from "../agentSales"
 import { isSubscriptionCheckoutEnabled } from "@/lib/content-agent-launch"
+import { isQuickAuditRuntimeLaunchEnabled } from "@/lib/server/quick-audit-runtime"
 
 export const dynamic = "force-dynamic"
 
@@ -26,14 +27,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (!agent) return {}
 
-  const offer = getAgentSalesOffer(agent, isSubscriptionCheckoutEnabled())
+  const subscriptionCheckoutLive = isSubscriptionCheckoutEnabled()
+  const auditCheckoutLive = await isQuickAuditRuntimeLaunchEnabled()
+  const offer = getAgentSalesOffer(agent, subscriptionCheckoutLive, auditCheckoutLive)
   return {
     title: `${agent.name} | Aspect Marketing Solutions`,
     description: `${agent.description} ${offer.price}. Review current availability and verified capabilities.`,
   }
 }
 
-function salesSteps(mode: ReturnType<typeof getAgentSalesOffer>["mode"], subscriptionCheckoutLive: boolean) {
+function salesSteps(mode: ReturnType<typeof getAgentSalesOffer>["mode"], subscriptionCheckoutLive: boolean, auditCheckoutLive: boolean) {
   if (mode === "subscription" && !subscriptionCheckoutLive) {
     return [
       ["1", "Review the capability", "This agent is production-verified for existing entitled customers."],
@@ -46,6 +49,14 @@ function salesSteps(mode: ReturnType<typeof getAgentSalesOffer>["mode"], subscri
       ["1", "Choose a plan", "Pick Starter, Growth, or Pro based on the shared monthly credit pool you need."],
       ["2", "Open the agent", "Use this agent from its verified AMS customer workflow after authentication and entitlement checks."],
       ["3", "Review the output", "A completed generation uses one shared plan credit. Human review and the agent’s guardrails remain in effect."],
+    ]
+  }
+
+  if (mode === "one-time" && auditCheckoutLive) {
+    return [
+      ["1", "Review the audit offer", "Review its scope and confirm checkout availability on the audit page."],
+      ["2", "Use the approved checkout", "Submit the required business information through the verified checkout."],
+      ["3", "Receive the result", "The native AMS fulfillment path stores the customer result."],
     ]
   }
 
@@ -78,9 +89,11 @@ export default async function AgentSalesPage({ params }: { params: Promise<{ slu
   if (!agent) notFound()
 
   const meta = statusMeta[agent.status]
-  const offer = getAgentSalesOffer(agent, isSubscriptionCheckoutEnabled())
+  const subscriptionCheckoutLive = isSubscriptionCheckoutEnabled()
+  const auditCheckoutLive = await isQuickAuditRuntimeLaunchEnabled()
+  const offer = getAgentSalesOffer(agent, subscriptionCheckoutLive, auditCheckoutLive)
   const outcome = getCategoryOutcome(agent.category)
-  const steps = salesSteps(offer.mode, isSubscriptionCheckoutEnabled())
+  const steps = salesSteps(offer.mode, subscriptionCheckoutLive, auditCheckoutLive)
   const related = agents
     .filter((candidate) => candidate.slug !== agent.slug && candidate.category === agent.category)
     .slice(0, 3)
@@ -273,7 +286,7 @@ export default async function AgentSalesPage({ params }: { params: Promise<{ slu
             </div>
             <div className="grid gap-5 md:grid-cols-3">
               {related.map((candidate) => {
-                const candidateOffer = getAgentSalesOffer(candidate, isSubscriptionCheckoutEnabled())
+                const candidateOffer = getAgentSalesOffer(candidate, subscriptionCheckoutLive, auditCheckoutLive)
                 return (
                   <Card key={candidate.slug}>
                     <CardHeader>

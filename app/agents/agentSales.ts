@@ -29,6 +29,7 @@ export function isSubscriptionAgent(agent: Agent) {
 export function getAgentSalesOffer(
   agent: Agent,
   subscriptionCheckoutLive = false,
+  auditCheckoutLive = false,
 ): AgentSalesOffer {
   const video = {
     videoEmbedUrl: AMS_AGENT_SALES_VIDEO_EMBED_URL,
@@ -42,7 +43,7 @@ export function getAgentSalesOffer(
       price: "From $29/month",
       detail: subscriptionCheckoutLive
         ? "Included in every AMS shared-credit subscription plan. One completed generation uses one shared plan credit."
-        : "This agent is production-verified, but subscription checkout is currently paused. Plan pricing is shown for reference; no new subscription payment can start here.",
+        : "This agent is production-verified, but AMS is not accepting new subscription payments right now. No new subscription payment can start while the gate is closed. Existing customers can still manage billing.",
       primaryLabel: subscriptionCheckoutLive ? "Choose an AMS plan" : "View plan availability",
       primaryHref: "/pricing#plans",
       secondaryLabel: "Open this agent",
@@ -54,10 +55,12 @@ export function getAgentSalesOffer(
   if (agent.slug === "marketing-audit-agent") {
     return {
       mode: "one-time",
-      label: "Availability check",
-      price: "$49 one-time offer",
-      detail: "The $49 Quick Marketing Audit is an existing one-time offer. Checkout is currently paused while the fulfillment path is re-verified. Review the offer details and current availability before attempting to purchase.",
-      primaryLabel: "Check current availability",
+      label: auditCheckoutLive ? "Public paid service" : "Checkout paused",
+      price: "$49 one-time",
+      detail: auditCheckoutLive
+        ? "The existing Quick Marketing Audit offer is available through the AMS checkout and fulfillment path."
+        : "The $49 Quick Marketing Audit is an existing offer, but checkout is paused and no payment is accepted.",
+      primaryLabel: auditCheckoutLive ? "Buy the $49 audit" : "Review the $49 audit offer",
       primaryHref: "/quick-marketing-audit",
       secondaryLabel: "See all pricing",
       secondaryHref: "/pricing",

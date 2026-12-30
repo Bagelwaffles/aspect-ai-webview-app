@@ -180,12 +180,12 @@ export default async function PricingPage() {
           </div>
         </header>
 
-        {!subscriptionCheckoutLive ? (
+        {(!subscriptionCheckoutLive || !auditCheckoutReady) ? (
           <Card className="border-amber-500/40 bg-amber-500/10">
             <CardHeader>
-              <CardTitle>Subscription checkout is currently paused</CardTitle>
+              <CardTitle>Review current checkout availability</CardTitle>
               <CardDescription>
-                No new subscription payment can start while the sales gate is disabled. {auditCheckoutReady ? "The $49 Quick Marketing Audit has its own separate checkout; review its details." : "The $49 Quick Marketing Audit checkout is also paused while fulfillment is re-verified; no payment is accepted until verification is complete."}
+                {!subscriptionCheckoutLive ? "New subscription checkout is paused. Existing subscribers can still manage their accounts." : "Subscription checkout is available."} {auditCheckoutReady ? "The $49 Quick Marketing Audit has its own separate checkout; review its details." : "The $49 Quick Marketing Audit checkout is currently paused while fulfillment is re-verified; no payment is accepted until verification is complete."}
               </CardDescription>
             </CardHeader>
             <CardContent>

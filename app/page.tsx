@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { isSubscriptionCheckoutEnabled } from "@/lib/content-agent-launch"
+import { isQuickAuditRuntimeLaunchEnabled } from "@/lib/server/quick-audit-runtime"
 import styles from "./marketing.module.css"
 import { AmsPublicHeader } from "@/components/ams-public-header"
 import { AmsPublicFooter } from "@/components/ams-public-footer"
@@ -76,8 +77,9 @@ function cx(...names: string[]) {
 
 export const dynamic = "force-dynamic"
 
-export default function HomePage() {
+export default async function HomePage() {
   const subscriptionCheckoutLive = isSubscriptionCheckoutEnabled()
+  const auditCheckoutLive = await isQuickAuditRuntimeLaunchEnabled()
 
   return (
     <div className={`${styles.site} ams-public-page`}>
@@ -101,7 +103,7 @@ export default function HomePage() {
           </h1>
 
           <p className={styles.heroText}>
-            We help small businesses identify why their marketing may not be attracting customers and plan practical improvements. Ask us about the $49 Quick Marketing Audit or explore our seven production-verified AI agents from $29/month. Review current availability before ordering.
+            We help small businesses identify why their marketing may not be attracting customers and plan practical improvements. Ask us about the $49 Quick Marketing Audit or explore our seven production-verified AI agents from $29/month. {auditCheckoutLive ? "Review the current audit checkout details." : "The audit is inquiry-only; no payment is accepted."}
           </p>
 
           <div className={styles.heroActions}>

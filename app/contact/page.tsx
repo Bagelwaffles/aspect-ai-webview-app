@@ -1,6 +1,8 @@
 import { AmsPublicHeader } from "@/components/ams-public-header"
 import { AmsPublicFooter } from "@/components/ams-public-footer"
 import type { Metadata } from "next"
+import { isSubscriptionCheckoutEnabled } from "@/lib/content-agent-launch"
+import { isQuickAuditRuntimeLaunchEnabled } from "@/lib/server/quick-audit-runtime"
 import Link from "next/link"
 import { ArrowRight, Bot, ClipboardCheck, Sparkles } from "lucide-react"
 
@@ -14,7 +16,11 @@ export const metadata: Metadata = {
     "Review AMS offers and availability. The $49 Quick Marketing Audit checkout is currently paused while fulfillment is re-verified; no payment is accepted until verification is complete.",
 }
 
-export default function ContactPage() {
+export const dynamic = "force-dynamic"
+
+export default async function ContactPage() {
+  const subscriptionCheckoutLive = isSubscriptionCheckoutEnabled()
+  const auditCheckoutLive = await isQuickAuditRuntimeLaunchEnabled()
   return (
     <div className="ams-public-page">
       <AmsPublicHeader />
@@ -27,7 +33,7 @@ export default function ContactPage() {
           </Badge>
           <h1 className="text-4xl font-black tracking-tight sm:text-6xl">Let&apos;s talk about your business.</h1>
           <p className="text-base leading-7 text-muted-foreground sm:text-lg">
-            Tell us what you want to improve and ask about the $49 Quick Marketing Audit. Email is our direct contact channel; we are based in Kentucky. Audit checkout is currently paused while fulfillment is re-verified; no payment is accepted until verification is complete.
+            Tell us what you want to improve and ask about the $49 Quick Marketing Audit. Email is our direct contact channel; we are based in Kentucky. {auditCheckoutLive ? "Review current audit checkout details." : "Audit checkout is currently paused while fulfillment is re-verified; no payment is accepted until verification is complete. Business readiness is also required."}
           </p>
         </div>
 
@@ -68,7 +74,7 @@ export default function ContactPage() {
               <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-muted text-foreground">
                 <Bot className="h-5 w-5" />
               </div>
-              <CardDescription>Subscription</CardDescription>
+              <CardDescription>{subscriptionCheckoutLive ? "Subscription checkout available" : "Subscription checkout paused"}</CardDescription>
               <CardTitle>7 Live AI agents</CardTitle>
               <CardDescription className="leading-6">
                 Content, Lead Magnet, Email Campaign, Nurture, Outreach, SEO, and Product Creator are included in AMS shared-credit plans starting at $29/month.
@@ -108,7 +114,7 @@ export default function ContactPage() {
           <CardHeader>
             <CardTitle>Start with a clear next step</CardTitle>
             <CardDescription className="leading-6">
-              Check audit availability, review plan details, or explore the catalog to see what each agent can do. The audit offer remains $49, but checkout is paused while fulfillment is re-verified.
+              Check audit availability, review plan details, or explore the catalog to see what each agent can do. The audit offer remains $49. {auditCheckoutLive ? "Review current checkout availability." : "Checkout is paused; no payment is accepted."}
             </CardDescription>
           </CardHeader>
         </Card>

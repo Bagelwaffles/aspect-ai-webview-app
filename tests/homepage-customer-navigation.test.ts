@@ -26,6 +26,8 @@ test("homepage states the verified offer choices clearly above the fold", () => 
   assert.match(homepage, /seven production-verified AI agents/)
   assert.match(homepage, /from \$29\/month/)
   assert.match(homepage, /\$49 Quick Marketing Audit/)
+  assert.match(homepage, /await isQuickAuditRuntimeLaunchEnabled\(\)/)
+  assert.match(homepage, /inquiry-only; no payment is accepted/)
 })
 
 test("homepage links featured agents directly to their dedicated sales pages", () => {
