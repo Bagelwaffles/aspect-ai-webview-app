@@ -4,23 +4,20 @@ import test from "node:test"
 
 const page = readFileSync(new URL("../app/pricing/page.tsx", import.meta.url), "utf8")
 
-test("pricing leads with the two real customer choices", () => {
-  assert.ok(page.includes("Choose the simplest way to start."))
-  assert.ok(page.includes(`${SUBSCRIPTION_MARKER}`))
-  assert.ok(page.includes("Quick Marketing Audit — $49"))
-  assert.ok(page.includes("Compare plans"))
+test("pricing leads with the published audit and monthly plans", () => {
+  assert.ok(page.includes("Start with a $49 audit, or compare monthly plans."))
+  assert.ok(page.includes("$29"))
+  assert.ok(page.includes("$79"))
+  assert.ok(page.includes("$149"))
   assert.ok(page.includes("isSubscriptionCheckoutEnabled"))
   assert.ok(page.includes("isQuickAuditRuntimeLaunchEnabled"))
-  assert.ok(page.includes('auditCheckoutLive ? "Get the $49 Audit" : "Check audit availability"'))
-  assert.ok(page.includes("No audit payment is accepted."))
+  assert.ok(page.includes("Get in touch"))
+  assert.ok(page.includes("Online checkout is not open yet"))
+  assert.ok(page.includes("subscriptionCheckoutLive ? ("))
 })
 
-test("standalone reference rates remain non-purchasable", () => {
-  assert.ok(page.includes("Reference: standalone agent rates and credit top-ups"))
-  assert.ok(page.includes("standalone checkout is not currently available"))
-  assert.ok(page.includes("Subscription access uses shared credits"))
+test("standalone checkout stays closed and pricing does not invent purchasable one-off agent rates", () => {
   assert.ok(!page.includes("Pay for one completed run, or subscribe for better value."))
   assert.ok(!page.includes("Use a Live AMS marketing agent from $12 per completed standalone run"))
+  assert.ok(page.includes("Get in touch"))
 })
-
-const SUBSCRIPTION_MARKER = "Live agents from $29/month"

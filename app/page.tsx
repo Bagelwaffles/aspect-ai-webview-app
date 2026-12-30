@@ -1,396 +1,233 @@
 import Link from "next/link"
-import { isSubscriptionCheckoutEnabled } from "@/lib/content-agent-launch"
-import { isQuickAuditRuntimeLaunchEnabled } from "@/lib/server/quick-audit-runtime"
+
+import { AmsPublicFooter } from "@/components/ams-public-footer"
+import { AmsPublicHeader } from "@/components/ams-public-header"
+import {
+  AMS_AUDIT_MAILTO,
+  AMS_CONTACT_MAILTO,
+  AMS_FOUNDER_LOCATION,
+  AMS_FOUNDER_NAME,
+  AMS_PUBLIC_EMAIL,
+  AMS_PUBLIC_EMAIL_HREF,
+} from "@/lib/ams-public"
+import { QUICK_MARKETING_AUDIT } from "@/lib/quick-marketing-audit"
+
 import styles from "./marketing.module.css"
 
-const outcomes = [
+const benefits = [
   {
-    label: "Create",
-    title: "Content without the blank page.",
-    copy: "Turn one clear brief into practical copy, campaign ideas, lead magnets, emails, and social content.",
-    meta: "Content Agent · Lead Magnet · SEO Writer",
+    title: "See what is blocking customers",
+    copy: "We look at your offer, message, and path to inquiry so you know why attention is not turning into conversations.",
   },
   {
-    label: "Grow",
-    title: "More attention. Better follow-up.",
-    copy: "Build repeatable lead capture and nurture systems that keep opportunities moving instead of disappearing.",
-    meta: "Nurture Agent · Social Publisher · Competitive Intel",
+    title: "Get a simple plan",
+    copy: "You receive specific fixes and a practical 7-day action plan, written for a busy owner rather than a marketing department.",
   },
   {
-    label: "Publish",
-    title: "Move from idea to channel faster.",
-    copy: "Coordinate video, creator, social, and publishing workflows with human approval where public actions matter.",
-    meta: "YouTube Publisher · Clip Generator · Stream Assistant",
+    title: "Keep the work human",
+    copy: "AMS stays founder-led. You review the recommendations, keep your voice, and decide what to publish or change.",
   },
   {
-    label: "Operate",
-    title: "Less busywork behind the scenes.",
-    copy: "Connect commerce, customer support, analytics, and internal workflows so your business stays organized.",
-    meta: "Shopify Ops · Support · Analytics",
-  },
-]
-
-const liveAgents = [
-  {
-    eyebrow: "01 · LIVE",
-    title: "Content Agent",
-    copy: "Create marketing copy, product descriptions, email drafts, and social content from one useful brief.",
-    href: "/agents/content-agent",
-  },
-  {
-    eyebrow: "02 · LIVE",
-    title: "Lead Magnet Agent",
-    copy: "Turn a customer problem into a focused lead magnet concept and conversion asset for your campaign.",
-    href: "/agents/lead-magnet-agent",
-  },
-  {
-    eyebrow: "03 · LIVE",
-    title: "Nurture Agent",
-    copy: "Create structured follow-up sequences that help qualified leads keep moving while you stay in control.",
-    href: "/agents/nurture-agent",
+    title: "Start small",
+    copy: "Begin with the $49 audit. Monthly plans at $29, $79, and $149 are listed for later, when you want ongoing help.",
   },
 ]
 
 const steps = [
   {
     number: "01",
-    title: "Choose the result",
-    copy: "Start with the business outcome you want: content, leads, follow-up, search visibility, operations, or a fast audit.",
+    title: "Tell us about the business",
+    copy: "Share your website or profile, who you serve, and where marketing feels stuck.",
   },
   {
     number: "02",
-    title: "Use the right agent",
-    copy: "Every agent shows its current availability, what it does, and how to access it before you commit.",
+    title: "Get a focused review",
+    copy: "The $49 audit identifies the problems, the fixes, stronger messaging, and a 7-day plan.",
   },
   {
     number: "03",
-    title: "Review before it matters",
-    copy: "Sensitive actions such as publishing, payments, or account changes keep explicit human approval.",
+    title: "Put the next steps to work",
+    copy: "Use the plan yourself, or get in touch if you want help carrying it out.",
   },
 ]
 
-function cx(...names: string[]) {
-  return names.map((name) => styles[name]).filter(Boolean).join(" ")
-}
+const faqs = [
+  {
+    q: "What does the $49 marketing audit include?",
+    a: `${QUICK_MARKETING_AUDIT.deliverables.join(". ")}.`,
+  },
+  {
+    q: "Who is this for?",
+    a: "Small businesses that know their marketing is not bringing in enough customers and want a clear outside view before spending more.",
+  },
+  {
+    q: "Can I pay on the website today?",
+    a: "Online checkout is not open yet. Use the contact form or email to book the audit or ask a question. No payment is taken on this site while checkout stays closed.",
+  },
+  {
+    q: "What are the monthly plans?",
+    a: "Starter is $29/month, Growth is $79/month, and Pro is $149/month. Those plans are listed so you can compare them. New paid signup is not open yet.",
+  },
+  {
+    q: "Where is AMS based?",
+    a: `Aspect Marketing Solutions is founder-led by ${AMS_FOUNDER_NAME} in ${AMS_FOUNDER_LOCATION}.`,
+  },
+]
 
-export const dynamic = "force-dynamic"
-
-export default async function HomePage() {
-  const subscriptionCheckoutLive = isSubscriptionCheckoutEnabled()
-  const auditCheckoutLive = await isQuickAuditRuntimeLaunchEnabled()
-
+export default function HomePage() {
   return (
-    <main className={styles.site}>
-      <div className={cx("orb", "orb-one")} aria-hidden="true" />
-      <div className={cx("orb", "orb-two")} aria-hidden="true" />
-      <div className={cx("orb", "orb-three")} aria-hidden="true" />
-
-      <header className={styles.header}>
-        <a className={styles.brand} href="#top" aria-label="Aspect Marketing Solutions home">
-          <span className={styles.brandMark}>A</span>
-          <span>
-            Aspect <strong>Marketing Solutions</strong>
-          </span>
-        </a>
-
-        <nav className={styles.nav} aria-label="Primary navigation">
-          <Link href="/agents">Agents</Link>
-          <Link href="/creators">Creators</Link>
-          <Link href="/pricing">Pricing</Link>
-          <Link href="/quick-marketing-audit">Marketing Audit</Link>
-          <Link href="/contact">Contact</Link>
-        </nav>
-
-        <Link className={styles.signIn} href="/login?next=/dashboard">
-          Sign in
-        </Link>
-      </header>
-
-      <section className={styles.hero} id="top">
-        <div className={styles.heroCopy}>
-          <div className={styles.eyebrow}>
-            <span className={styles.liveDot} />
-            Practical AI for growing businesses
-          </div>
-
-          <h1>
-            Marketing feels easier
-            <span>when the right work is automated.</span>
-          </h1>
-
-          <p className={styles.heroText}>
-            Seven AMS AI agents are production-verified. {subscriptionCheckoutLive ? "New subscription checkout is available." : "New subscription checkout is paused."} {auditCheckoutLive ? "The $49 Quick Marketing Audit checkout is available." : "The $49 Quick Marketing Audit remains an offer to review, but checkout is paused and no payment is accepted."} AMS also supports content, lead generation, follow-up, visibility, creator workflows, and day-to-day operations — with human control where it matters.
-          </p>
-
-          <div className={styles.heroActions}>
-            <Link className={styles.primaryButton} href="/agents#catalog">
-              Explore AI agents <span aria-hidden="true">→</span>
-            </Link>
-            <Link className={styles.secondaryButton} href="/quick-marketing-audit">
-              {auditCheckoutLive ? "Get the $49 audit" : "Review the $49 audit offer"}
-            </Link>
-          </div>
-
-          <div className={styles.heroProof} aria-label="Current AMS availability">
-            <div>
-              <strong>7</strong>
-              <span>Live agents</span>
-            </div>
-            <div>
-              <strong>33</strong>
-              <span>Agents in catalog</span>
-            </div>
-            <div>
-              <strong>{subscriptionCheckoutLive ? "$29" : "PAUSED"}</strong>
-              <span>{subscriptionCheckoutLive ? "Plans from / month" : "Subscription checkout"}</span>
-            </div>
-            <div>
-              <strong>{auditCheckoutLive ? "$49" : "PAUSED"}</strong>
-              <span>{auditCheckoutLive ? "One-time audit" : "Audit checkout"}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.productStage} aria-label="AMS product preview">
-          <div className={styles.glowFrame}>
-            <div className={styles.workspace}>
-              <div className={styles.workspaceHeader}>
-                <div>
-                  <span className={styles.microLabel}>AMS WORKSPACE</span>
-                  <h2>Your marketing command center</h2>
-                </div>
-                <span className={styles.onlinePill}>Live</span>
-              </div>
-
-              <div className={styles.workflowCard}>
-                <div className={styles.workflowTop}>
-                  <span>Today&apos;s workflow</span>
-                  <span>Human-controlled</span>
-                </div>
-                <h3>Launch a focused small-business campaign</h3>
-                <div className={styles.flowLine}>
-                  <span className={styles.flowActive}>Brief</span>
-                  <i />
-                  <span className={styles.flowActive}>Create</span>
-                  <i />
-                  <span>Review</span>
-                  <i />
-                  <span>Publish</span>
-                </div>
-              </div>
-
-              <div className={styles.previewGrid}>
-                <article>
-                  <span className={styles.iconBubble}>✦</span>
-                  <div>
-                    <small>Content Agent</small>
-                    <strong>Ready to create</strong>
-                  </div>
-                  <b>LIVE</b>
-                </article>
-                <article>
-                  <span className={styles.iconBubble}>↗</span>
-                  <div>
-                    <small>Lead Magnet</small>
-                    <strong>Build conversion asset</strong>
-                  </div>
-                  <b>LIVE</b>
-                </article>
-                <article>
-                  <span className={styles.iconBubble}>◎</span>
-                  <div>
-                    <small>Nurture Agent</small>
-                    <strong>Plan follow-up</strong>
-                  </div>
-                  <b>LIVE</b>
-                </article>
-              </div>
-
-              <div className={styles.insightStrip}>
-                <div>
-                  <small>Clear pricing</small>
-                  <strong>No mystery checkout</strong>
-                </div>
-                <div>
-                  <small>Clear status</small>
-                  <strong>Know what&apos;s actually live</strong>
-                </div>
-              </div>
-            </div>
-          </div>
-          <p className={styles.previewNote}>Product-style preview — not a customer account screenshot.</p>
-        </div>
-      </section>
-
-      <section className={styles.trustBar} aria-label="AMS principles">
-        <span>Small-business focused</span>
-        <span>Human approval built in</span>
-        <span>Production-verified agents</span>
-        <span>Clear pricing</span>
-      </section>
-      <p className={styles.lifecycleNote}>
-        Five statuses. Live, Beta, Setup Required, Blocked, and Planned.
-      </p>
-
-      <section className={styles.section} aria-labelledby="owner-gmail-data-use">
-        <div className={styles.sectionHeading}>
+    <div className={styles.site}>
+      <AmsPublicHeader />
+      <main id="main-content">
+        <section className={`${styles.wrap} ${styles.hero}`} id="top">
           <div>
-            <p className={styles.kicker}>Owner operations · Preview-only</p>
-            <h2 id="owner-gmail-data-use">How AMS uses Gmail for internal business notifications.</h2>
-          </div>
-          <p>
-            In the protected owner workspace, AMS is testing separately authorized Gmail
-            connections that inspect selected message headers for business inquiries,
-            payments, Google Play updates, and account-security alerts. Only the primary
-            owner account may send owner notifications and, after separate activation,
-            a fixed first-contact acknowledgment; the secondary account is read-only.
-            Customer Gmail connections and unrestricted AI-generated email replies are
-            not available. See our <Link href="/privacy">Google data-use, privacy and
-            manual deletion disclosures</Link>.
-          </p>
-        </div>
-      </section>
-
-      <section className={styles.section}>
-        <div className={styles.sectionHeading}>
-          <div>
-            <p className={styles.kicker}>Built around real business jobs</p>
-            <h2>Pick the outcome. AMS handles the heavy lifting.</h2>
-          </div>
-          <p>
-            Instead of forcing you to learn a giant AI system, AMS organizes automation around
-            the work small businesses already need to get done.
-          </p>
-        </div>
-
-        <div className={styles.outcomeGrid}>
-          {outcomes.map((item, index) => (
-            <article className={styles.outcomeCard} key={item.label}>
-              <div className={styles.cardNumber}>0{index + 1}</div>
-              <p className={styles.cardLabel}>{item.label}</p>
-              <h3>{item.title}</h3>
-              <p>{item.copy}</p>
-              <small>{item.meta}</small>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className={cx("section", "agentSection")}>
-        <div className={styles.sectionHeading}>
-          <div>
-            <p className={styles.kicker}>{subscriptionCheckoutLive ? "Available now" : "Production verified"}</p>
-            <h2>{subscriptionCheckoutLive ? "Start with agents already working in production." : "Review agents already proven in production."}</h2>
-          </div>
-          <p>
-            {subscriptionCheckoutLive
-              ? "These are three of the seven live agents included in AMS plans. The full Agent Store shows all 33 agents and their current status."
-              : "These are three of the seven production-verified Live agents. Subscription checkout is temporarily paused; the full Agent Store still shows all 33 agents and their current status."}
-          </p>
-        </div>
-
-        <div className={styles.agentGrid}>
-          {liveAgents.map((agent) => (
-            <article className={styles.agentCard} key={agent.title}>
-              <div className={styles.agentCardTop}>
-                <span>{agent.eyebrow}</span>
-                <span className={styles.statusDot} />
-              </div>
-              <div className={styles.agentVisual} aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </div>
-              <h3>{agent.title}</h3>
-              <p>{agent.copy}</p>
-              <Link href={agent.href}>
-                View sales page <span aria-hidden="true">→</span>
+            <p className={styles.kicker}>Small-business marketing, made clear</p>
+            <h1>
+              Find out why marketing is not bringing in customers.
+              <span>Then get a simple plan to fix it.</span>
+            </h1>
+            <p className={styles.lead}>
+              Aspect Marketing Solutions helps small businesses figure out why their marketing is not bringing in customers, and gives them a simple plan to fix it.
+            </p>
+            <div className={styles.actions}>
+              <Link className={styles.primary} href="/quick-marketing-audit">
+                Book your $49 marketing audit
               </Link>
-            </article>
-          ))}
-        </div>
+              <Link className={styles.secondary} href="/contact">
+                Get in touch
+              </Link>
+            </div>
+          </div>
+          <aside className={styles.heroCard} aria-label="Quick Marketing Audit summary">
+            <p className={styles.kicker}>Start here</p>
+            <h2>Quick Marketing Audit</h2>
+            <p>A focused review of your current marketing, with practical next steps you can use this week.</p>
+            <p className={styles.price}>$49</p>
+            <ul>
+              {QUICK_MARKETING_AUDIT.deliverables.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </aside>
+        </section>
 
-        <div className={styles.centerAction}>
-          <Link className={styles.secondaryButton} href="/agents#catalog">
-            Browse all 33 agents
-          </Link>
-        </div>
-      </section>
-
-      <section className={cx("section", "experienceSection")} id="how-it-works">
-        <div className={styles.experienceIntro}>
-          <p className={styles.kicker}>How it works</p>
-          <h2>Simple enough to use. Controlled enough to trust.</h2>
-          <p>
-            AMS is designed to make automation useful without hiding what is happening behind it.
+        <section className={`${styles.wrap} ${styles.section}`} aria-labelledby="benefits-title">
+          <p className={styles.kicker}>What you get</p>
+          <h2 id="benefits-title">Clear answers, then a plan you can actually use.</h2>
+          <p className={styles.sectionIntro}>
+            AMS is built for owners who need fewer guesses and more useful next steps.
           </p>
-        </div>
+          <div className={styles.grid4}>
+            {benefits.map((item) => (
+              <article className={styles.card} key={item.title}>
+                <h3>{item.title}</h3>
+                <p>{item.copy}</p>
+              </article>
+            ))}
+          </div>
+        </section>
 
-        <div className={styles.steps}>
-          {steps.map((step) => (
-            <article key={step.number}>
-              <span>{step.number}</span>
-              <div>
+        <section className={`${styles.wrap} ${styles.section}`} id="how-it-works" aria-labelledby="how-title">
+          <p className={styles.kicker}>How it works</p>
+          <h2 id="how-title">Three steps from stuck marketing to a clear next move.</h2>
+          <div className={styles.grid3}>
+            {steps.map((step) => (
+              <article className={styles.card} key={step.number}>
+                <p className={styles.stepNum}>{step.number}</p>
                 <h3>{step.title}</h3>
                 <p>{step.copy}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+              </article>
+            ))}
+          </div>
+        </section>
 
-      <section className={styles.auditBand}>
-        <div>
-          <p className={styles.kicker}>Need a fast answer before a subscription?</p>
-          <h2>{auditCheckoutLive ? "Start with the $49 Quick Marketing Audit." : "Review the $49 Quick Marketing Audit offer."}</h2>
-          <p>
-            The offer is intended to include a focused marketing review, prioritized fixes, stronger messaging,
-            and a practical 7-day action plan. {auditCheckoutLive ? "Checkout is available." : "Checkout is paused; no payment is accepted."}
+        <section className={`${styles.wrap} ${styles.section}`} id="pricing" aria-labelledby="pricing-title">
+          <p className={styles.kicker}>Pricing</p>
+          <h2 id="pricing-title">Start with the audit. Compare monthly plans when you are ready.</h2>
+          <p className={styles.sectionIntro}>
+            Prices below are the published AMS offers. Online checkout is not open yet, so every plan currently starts with a conversation.
           </p>
-        </div>
-        <Link className={styles.auditButton} href="/quick-marketing-audit">
-          {auditCheckoutLive ? "Get my marketing audit" : "Check audit availability"} <span aria-hidden="true">→</span>
-        </Link>
-      </section>
+          <div className={styles.plans}>
+            <article className={styles.card}>
+              <p className={styles.kicker}>Starter</p>
+              <h3>$29<span>/month</span></h3>
+              <p>A light monthly plan for trying AMS with 100 shared credits.</p>
+              <Link className={styles.secondary} href="/contact">Get in touch</Link>
+            </article>
+            <article className={`${styles.card} ${styles.featured}`}>
+              <p className={styles.kicker}>Growth</p>
+              <h3>$79<span>/month</span></h3>
+              <p>For an active small business that wants 500 shared credits each month.</p>
+              <Link className={styles.secondary} href="/contact">Get in touch</Link>
+            </article>
+            <article className={styles.card}>
+              <p className={styles.kicker}>Pro</p>
+              <h3>$149<span>/month</span></h3>
+              <p>For larger monthly workloads, with 1,500 shared credits.</p>
+              <Link className={styles.secondary} href="/contact">Get in touch</Link>
+            </article>
+          </div>
+          <div className={styles.actions}>
+            <Link className={styles.primary} href="/pricing">See full pricing</Link>
+            <Link className={styles.secondary} href="/quick-marketing-audit">Review the $49 audit</Link>
+          </div>
+        </section>
 
-      <section className={styles.finalCta}>
-        <div className={styles.finalGlow} aria-hidden="true" />
-        <p className={styles.kicker}>Aspect Marketing Solutions</p>
-        <h2>
-          Less marketing chaos.
-          <span>More useful momentum.</span>
-        </h2>
-        <p>
-          Explore the agent catalog and review current offer availability. New paid checkout remains closed wherever the launch gate is off.
-        </p>
-        <div className={styles.heroActions}>
-          <Link className={styles.primaryButton} href="/agents#catalog">
-            Explore the Agent Store <span aria-hidden="true">→</span>
-          </Link>
-          <Link className={styles.secondaryButton} href="/pricing#plans">
-            View pricing
-          </Link>
-        </div>
-      </section>
+        <section className={`${styles.wrap} ${styles.section} ${styles.about}`} id="about" aria-labelledby="about-title">
+          <div>
+            <p className={styles.kicker}>About</p>
+            <h2 id="about-title">Founder-led, from Kentucky.</h2>
+          </div>
+          <div className={styles.card}>
+            <h3>{AMS_FOUNDER_NAME}, founder and CEO</h3>
+            <p>
+              AMS is a small, bootstrapped business based in {AMS_FOUNDER_LOCATION}. Kimberley works directly with owners who want practical marketing help without a big-agency process.
+            </p>
+            <p>
+              Questions go to <a href={AMS_PUBLIC_EMAIL_HREF}>{AMS_PUBLIC_EMAIL}</a>.
+            </p>
+            <div className={styles.actions}>
+              <Link className={styles.secondary} href="/about">Read more about AMS</Link>
+            </div>
+          </div>
+        </section>
 
-      <footer className={styles.footer}>
-        <div className={styles.brand}>
-          <span className={styles.brandMark}>A</span>
-          <span>
-            Aspect <strong>Marketing Solutions</strong>
-          </span>
-        </div>
-        <nav aria-label="Footer navigation">
-          <Link href="/agents">Agents</Link>
-          <Link href="/creators">Creators</Link>
-          <Link href="/pricing">Pricing</Link>
-          <Link href="/quick-marketing-audit">$49 Audit</Link>
-          <Link href="/contact">Contact</Link>
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/terms">Terms</Link>
-        </nav>
-        <p>© 2026 Aspect Marketing Solutions</p>
-      </footer>
-    </main>
+        <section className={`${styles.wrap} ${styles.section}`} aria-labelledby="stories-title">
+          <p className={styles.kicker}>Client stories</p>
+          <h2 id="stories-title">Testimonials will appear here when they are real.</h2>
+          <div className={styles.placeholder} hidden>
+            Placeholder slots reserved for future client testimonials. No reviews are published yet.
+          </div>
+          <p className={styles.sectionIntro}>
+            AMS does not publish invented reviews, logos, or results. This space stays empty until real client stories are ready.
+          </p>
+        </section>
+
+        <section className={`${styles.wrap} ${styles.section} ${styles.faq}`} aria-labelledby="faq-title">
+          <p className={styles.kicker}>FAQ</p>
+          <h2 id="faq-title">Questions owners usually ask first.</h2>
+          {faqs.map((item) => (
+            <details key={item.q}>
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </section>
+
+        <section className={`${styles.wrap} ${styles.final}`}>
+          <p className={styles.kicker}>Next step</p>
+          <h2>Book your $49 marketing audit.</h2>
+          <p>
+            Tell us about the business and we will follow up. You can also email {AMS_PUBLIC_EMAIL} directly.
+          </p>
+          <div className={styles.actions}>
+            <Link className={styles.primary} href="/contact">Get in touch</Link>
+            <a className={styles.secondary} href={AMS_AUDIT_MAILTO}>Email to book the audit</a>
+            <a className={styles.secondary} href={AMS_CONTACT_MAILTO}>Email AMS</a>
+          </div>
+        </section>
+      </main>
+      <AmsPublicFooter />
+    </div>
   )
 }
