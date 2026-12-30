@@ -26,8 +26,8 @@ test("unverified shared video is hidden while every agent keeps its verified sal
 test("missing video shows an accessible fallback instead of an unverified iframe", () => {
   const salesPageSource = readFileSync(join(process.cwd(), "app/agents/[slug]/page.tsx"), "utf8")
   assert.match(salesPageSource, /offer\.videoEmbedUrl\s*\?/)
-  assert.match(salesPageSource, /Video preview currently unavailable/)
-  assert.match(salesPageSource, /role="status"/)
+  assert.doesNotMatch(salesPageSource, /Video preview currently unavailable/)
+  assert.match(salesPageSource, /\) : null\}/)
   assert.doesNotMatch(salesPageSource, /watch the sales video/)
 })
 

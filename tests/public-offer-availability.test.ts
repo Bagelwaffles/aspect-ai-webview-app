@@ -56,3 +56,12 @@ test("shared footer retains scoped 44 by 44 targets and wrapping", () => {
   assert.match(css, /\.ams-public-footer__nav\s*\{[^}]*flex-wrap:\s*wrap/)
   assert.match(read("components/ams-public-footer.tsx"), /aria-label="Footer navigation"/)
 })
+
+
+test("inquiry path remains available without taking payment", () => {
+  for (const file of ["app/page.tsx", "app/contact/page.tsx", "app/quick-marketing-audit/page.tsx"]) {
+    assert.match(read(file), /mailto:kimberleyaversbiz@gmail\.com\?subject=/)
+    assert.match(read(file), /Email us about the \$49 audit/)
+  }
+  assert.match(read("components/ams-public-footer.tsx"), /mailto:kimberleyaversbiz@gmail\.com/)
+})

@@ -36,12 +36,10 @@ export function AmsPublicHeader() {
         </Link>
 
         <nav className="ams-public-nav" aria-label="Primary navigation">
-          <Link href="/agents">Agents</Link>
-          <Link href="/#how-it-works">How it works</Link>
-          <Link href="/creators">Creators</Link>
+          <Link href="/quick-marketing-audit">Services</Link>
           <Link href="/pricing">Pricing</Link>
-          <Link href="/quick-marketing-audit">Marketing Audit</Link>
-          <Link href="/contact">Get started</Link>
+          <Link href="/#about">About</Link>
+          <Link href="/contact">Contact</Link>
         </nav>
 
         <details ref={menuRef} className="ams-public-mobile-nav" onBlur={(event) => {
@@ -51,12 +49,11 @@ export function AmsPublicHeader() {
           <nav className="ams-public-mobile-nav__panel" aria-label="Mobile navigation" onClick={(event) => {
             if (event.target instanceof Element && event.target.closest("a") && menuRef.current) menuRef.current.open = false
           }}>
-            <Link href="/agents">Explore agents</Link>
-            <Link href="/#how-it-works">How it works</Link>
-            <Link href="/creators">Creator OS</Link>
+            <Link href="/quick-marketing-audit">Services</Link>
             <Link href="/pricing">Pricing and plans</Link>
-            <Link href="/quick-marketing-audit">Quick Marketing Audit</Link>
-            <Link href="/contact">Get started</Link>
+            <Link href="/#about">About</Link>
+            <Link href="/contact">Contact</Link>
+            <Link href="/login?next=/agents">Sign in</Link>
             <Link href="/privacy">Privacy and trust</Link>
           </nav>
         </details>

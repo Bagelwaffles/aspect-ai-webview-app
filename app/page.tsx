@@ -94,8 +94,8 @@ export default function HomePage() {
           </div>
 
           <h1>
-            Marketing feels easier
-            <span>when the right work is automated.</span>
+            Stop guessing.
+            <span>Start growing your business.</span>
           </h1>
 
           <p className={styles.heroText}>
@@ -108,39 +108,24 @@ export default function HomePage() {
               </>
             ) : (
               <>
-                Seven AMS AI agents have production verification, but subscription checkout and paid AI
-                execution are temporarily paused while AMS runs in zero-cost mode. The $49 Quick Marketing
-                Audit remains the active paid starting point, and the full agent catalog stays visible for review.
+                We help small businesses identify why their marketing may not be attracting customers and plan practical improvements. Ask us about the $49 Quick Marketing Audit or explore our AI marketing tools. Online payments and paid AI execution are currently unavailable.
               </>
             )}
           </p>
 
           <div className={styles.heroActions}>
-            <Link className={styles.primaryButton} href="/agents#catalog">
-              Explore AI agents <span aria-hidden="true">→</span>
-            </Link>
+            <a className={styles.primaryButton} href="mailto:kimberleyaversbiz@gmail.com?subject=AMS%20%2449%20Marketing%20Audit%20Inquiry">
+              Email us about the $49 audit <span aria-hidden="true">→</span>
+            </a>
             <Link className={styles.secondaryButton} href="/quick-marketing-audit">
-              Get the $49 audit
+              See audit deliverables
             </Link>
           </div>
 
-          <div className={styles.heroProof} aria-label="Current AMS availability">
-            <div>
-              <strong>7</strong>
-              <span>Live agents</span>
-            </div>
-            <div>
-              <strong>33</strong>
-              <span>Agents in catalog</span>
-            </div>
-            <div>
-              <strong>{subscriptionCheckoutLive ? "$29" : "PAUSED"}</strong>
-              <span>{subscriptionCheckoutLive ? "Plans from / month" : "Subscription checkout"}</span>
-            </div>
-            <div>
-              <strong>$49</strong>
-              <span>One-time audit</span>
-            </div>
+          <p className={styles.previewNote}>Kentucky-based · Small-business focused · <a href="mailto:kimberleyaversbiz@gmail.com" className="underline break-all">kimberleyaversbiz@gmail.com</a></p>
+          <div className={styles.heroProof} aria-label="Marketing audit overview">
+            <div><strong>$49</strong><span>One-time audit offer</span></div>
+            <div><strong>7-day</strong><span>Intended action plan</span></div>
           </div>
         </div>
 
@@ -152,7 +137,7 @@ export default function HomePage() {
                   <span className={styles.microLabel}>AMS WORKSPACE</span>
                   <h2>Your marketing command center</h2>
                 </div>
-                <span className={styles.onlinePill}>Live</span>
+                <span className={styles.onlinePill}>Illustrative</span>
               </div>
 
               <div className={styles.workflowCard}>
@@ -225,24 +210,7 @@ export default function HomePage() {
         Five statuses. Live, Beta, Setup Required, Blocked, and Planned.
       </p>
 
-      <section className={styles.section} aria-labelledby="owner-gmail-data-use">
-        <div className={styles.sectionHeading}>
-          <div>
-            <p className={styles.kicker}>Owner operations · Preview-only</p>
-            <h2 id="owner-gmail-data-use">How AMS uses Gmail for internal business notifications.</h2>
-          </div>
-          <p>
-            In the protected owner workspace, AMS is testing separately authorized Gmail
-            connections that inspect selected message headers for business inquiries,
-            payments, Google Play updates, and account-security alerts. Only the primary
-            owner account may send owner notifications and, after separate activation,
-            a fixed first-contact acknowledgment; the secondary account is read-only.
-            Customer Gmail connections and unrestricted AI-generated email replies are
-            not available. See our <Link href="/privacy">Google data-use, privacy and
-            manual deletion disclosures</Link>.
-          </p>
-        </div>
-      </section>
+
 
       <section className={styles.section}>
         <div className={styles.sectionHeading}>
@@ -337,13 +305,13 @@ export default function HomePage() {
           <p className={styles.kicker}>Need a fast answer before a subscription?</p>
           <h2>Start with the $49 Quick Marketing Audit.</h2>
           <p>
-            Get a focused review of your marketing, prioritized fixes, stronger messaging,
-            and a practical 7-day action plan.
+            The intended service includes a focused review of your marketing, prioritized fixes, stronger messaging,
+            and a practical 7-day action plan. Email us to discuss availability; no payment is requested.
           </p>
         </div>
-        <Link className={styles.auditButton} href="/quick-marketing-audit">
-          Get my marketing audit <span aria-hidden="true">→</span>
-        </Link>
+        <a className={styles.auditButton} href="mailto:kimberleyaversbiz@gmail.com?subject=AMS%20%2449%20Marketing%20Audit%20Inquiry">
+          Ask about the audit <span aria-hidden="true">→</span>
+        </a>
       </section>
 
       <section className={styles.finalCta}>
@@ -367,6 +335,33 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className={styles.section} id="about">
+        <div className={styles.sectionHeading}>
+          <div><p className={styles.kicker}>About AMS</p><h2>Practical marketing for small businesses.</h2></div>
+          <p>Led by founder Kimberley, Aspect Marketing Solutions is based in Kentucky. Our focus is clear marketing advice, useful automation, and human oversight. <Link href="/contact">Contact us directly.</Link></p>
+        </div>
+        <details className="mt-6 rounded-xl border border-border p-4">
+          <summary className="cursor-pointer font-medium">Privacy and Google data use</summary>
+          <section className="mt-4" aria-labelledby="owner-gmail-data-use">
+        <div className={styles.sectionHeading}>
+          <div>
+            <p className={styles.kicker}>Owner operations · Preview-only</p>
+            <h2 id="owner-gmail-data-use">How AMS uses Gmail for internal business notifications.</h2>
+          </div>
+          <p>
+            In the protected owner workspace, AMS is testing separately authorized Gmail
+            connections that inspect selected message headers for business inquiries,
+            payments, Google Play updates, and account-security alerts. Only the primary
+            owner account may send owner notifications and, after separate activation,
+            a fixed first-contact acknowledgment; the secondary account is read-only.
+            Customer Gmail connections and unrestricted AI-generated email replies are
+            not available. See our <Link href="/privacy">Google data-use, privacy and
+            manual deletion disclosures</Link>.
+          </p>
+        </div>
+      </section>
+        </details>
+      </section>
       </main>
       <AmsPublicFooter />
     </div>

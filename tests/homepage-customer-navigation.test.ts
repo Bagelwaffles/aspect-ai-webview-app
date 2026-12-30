@@ -9,14 +9,16 @@ const homepage = fs.readFileSync(path.join(process.cwd(), "app/page.tsx"), "utf8
 const publicHeader = fs.readFileSync(path.join(process.cwd(), "components/ams-public-header.tsx"), "utf8")
 const agentStore = fs.readFileSync(path.join(process.cwd(), "app/agents/page.tsx"), "utf8")
 
-test("homepage puts the Agent Store, pricing, audit, contact, and sign-in paths in primary navigation", () => {
-  assert.match(publicHeader, /href="\/agents"/)
+test("homepage prioritizes customer services, pricing, contact, about and sign-in", () => {
   assert.match(homepage, /Agent Store/)
   assert.match(publicHeader, /href="\/pricing"/)
   assert.match(publicHeader, /href="\/quick-marketing-audit"/)
   assert.match(publicHeader, /href="\/contact"/)
   assert.match(publicHeader, /href="\/login\?next=\/agents"/)
-  assert.match(publicHeader, /How it works/)
+  assert.match(publicHeader, /href="\/#about"/)
+  assert.doesNotMatch(publicHeader, /href="\/creators"/)
+  assert.match(homepage, /mailto:kimberleyaversbiz@gmail\.com\?subject=/)
+  assert.match(homepage, /Email us about the \$49 audit/)
   assert.match(publicHeader, /ams-public-mobile-nav/)
 })
 

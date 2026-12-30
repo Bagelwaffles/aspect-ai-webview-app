@@ -10,10 +10,11 @@ export function AmsPublicFooter() {
         </Link>
         <nav className="ams-public-footer__nav" aria-label="Footer navigation">
           <Link href="/agents">Agents</Link>
-          <Link href="/creators">Creators</Link>
+          <Link href="/#about">About</Link>
           <Link href="/pricing">Pricing</Link>
           <Link href="/quick-marketing-audit">Quick Audit</Link>
-          <Link href="/contact">Get started</Link>
+          <Link href="/contact">Contact</Link>
+          <a className="break-all" href="mailto:kimberleyaversbiz@gmail.com">kimberleyaversbiz@gmail.com</a>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
           <Link href="/refund">Refunds</Link>

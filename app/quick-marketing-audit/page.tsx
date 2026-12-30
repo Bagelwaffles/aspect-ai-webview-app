@@ -57,7 +57,7 @@ export default async function QuickMarketingAuditPage() {
                 </Button>
               ) : (
                 <Button asChild size="lg" variant="secondary">
-                  <a href="#quick-audit-status">Checkout temporarily paused</a>
+                  <a href="mailto:kimberleyaversbiz@gmail.com?subject=AMS%20%2449%20Marketing%20Audit%20Inquiry">Email us about the $49 audit</a>
                 </Button>
               )}
               <Button asChild size="lg" variant="outline">
@@ -105,6 +105,7 @@ export default async function QuickMarketingAuditPage() {
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     Checkout is currently paused while fulfillment is re-verified. No payment is accepted until verification is complete.
                   </p>
+                  <a className="mt-3 inline-block font-medium text-primary underline" href="mailto:kimberleyaversbiz@gmail.com?subject=AMS%20%2449%20Marketing%20Audit%20Inquiry">Ask about availability by email</a>
                 </div>
               )}
               <p className="text-xs leading-relaxed text-muted-foreground">

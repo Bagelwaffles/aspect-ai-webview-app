@@ -25,11 +25,22 @@ export default function ContactPage() {
             <Sparkles className="mr-2 h-3.5 w-3.5" />
             Start with AMS
           </Badge>
-          <h1 className="text-4xl font-black tracking-tight sm:text-6xl">Explore AMS offers and availability.</h1>
+          <h1 className="text-4xl font-black tracking-tight sm:text-6xl">Let's talk about your business.</h1>
           <p className="text-base leading-7 text-muted-foreground sm:text-lg">
-            Review the $49 Quick Marketing Audit, compare the seven Live agents, or browse the full Agent Store. Audit checkout is currently paused while fulfillment is re-verified; no payment is accepted until verification is complete.
+            Tell us what you want to improve and ask about the $49 Quick Marketing Audit. Email is our direct contact channel; we are based in Kentucky. Audit checkout is currently paused while fulfillment is re-verified; no payment is accepted until verification is complete.
           </p>
         </div>
+
+        <Card className="border-primary/25 bg-primary/5">
+          <CardHeader>
+            <CardTitle>Contact Aspect Marketing Solutions</CardTitle>
+            <CardDescription>Include your business name, website or social page, and your main marketing challenge. Please do not send passwords or payment details.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <a className="break-all text-primary underline" href="mailto:kimberleyaversbiz@gmail.com">kimberleyaversbiz@gmail.com</a>
+            <div><Button asChild><a href="mailto:kimberleyaversbiz@gmail.com?subject=AMS%20%2449%20Marketing%20Audit%20Inquiry">Email us about the $49 audit <ArrowRight className="ml-2 h-4 w-4" /></a></Button></div>
+          </CardContent>
+        </Card>
 
         <div className="grid gap-5 lg:grid-cols-3">
           <Card className="border-primary/25 bg-primary/5">

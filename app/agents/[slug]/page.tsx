@@ -177,15 +177,7 @@ export default async function AgentSalesPage({ params }: { params: Promise<{ slu
                 />
               </div>
             </div>
-          ) : (
-            <div role="status" className="rounded-2xl border border-border bg-muted/20 p-6">
-              <p className="font-semibold">Video preview currently unavailable</p>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                The shared sales video could not be verified. You can still review the agent&apos;s capabilities,
-                launch status, and available links on this page.
-              </p>
-            </div>
-          )}
+          ) : null}
         </div>
       </section>
 
