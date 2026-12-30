@@ -135,9 +135,17 @@ test("fresh LinkedIn OAuth verifies AMS admin access and stores the token encryp
   const stored = await getStoredLinkedInOrganizationAccessToken({
     env: values,
     redis,
+    now: () => new Date("2026-09-21T18:00:00.000Z"),
   })
   assert.equal(stored?.accessToken, accessToken)
   assert.equal(stored?.organizationUrn, "urn:li:organization:145213077")
+
+  const expired = await getStoredLinkedInOrganizationAccessToken({
+    env: values,
+    redis,
+    now: () => new Date("2026-11-20T17:00:00.000Z"),
+  })
+  assert.equal(expired, null, "tokens must be rejected at or after expiry")
 })
 
 test("LinkedIn OAuth refuses an administrator token for the wrong organization", async () => {
