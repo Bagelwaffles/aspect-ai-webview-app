@@ -11,8 +11,10 @@ test("pricing leads with the two real customer choices", () => {
   assert.ok(page.includes("Compare plans"))
   assert.ok(page.includes("isSubscriptionCheckoutEnabled"))
   assert.ok(page.includes("isQuickAuditRuntimeLaunchEnabled"))
-  assert.ok(page.includes('auditCheckoutLive ? "Get the $49 Audit" : "Check audit availability"'))
-  assert.ok(page.includes("No audit payment is accepted."))
+  assert.ok(page.includes('auditCheckoutReady ? "Get the $49 Audit" : "Check audit availability"'))
+  assert.match(page, /no payment is accepted until verification is complete/i)
+  assert.match(page, /NEXT_PUBLIC_AMS_CREDIT_TOPUP_CHECKOUT_ENABLED/)
+  assert.match(page, /!subscriptionCheckoutLive \|\| !auditCheckoutReady/)
 })
 
 test("standalone reference rates remain non-purchasable", () => {

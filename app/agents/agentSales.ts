@@ -43,7 +43,7 @@ export function getAgentSalesOffer(
       price: "From $29/month",
       detail: subscriptionCheckoutLive
         ? "Included in every AMS shared-credit subscription plan. One completed generation uses one shared plan credit."
-        : "This agent is production-verified, but AMS is not accepting new subscription payments right now. Existing customers can still manage billing.",
+        : "This agent is production-verified, but AMS is not accepting new subscription payments right now. No new subscription payment can start while the gate is closed. Existing customers can still manage billing.",
       primaryLabel: subscriptionCheckoutLive ? "Choose an AMS plan" : "View plan availability",
       primaryHref: "/pricing#plans",
       secondaryLabel: "Open this agent",

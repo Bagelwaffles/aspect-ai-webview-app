@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic"
 export const metadata = {
   title: "AMS Quick Marketing Audit | Aspect Marketing Solutions",
   description:
-    "Review the $49 Quick Marketing Audit offer, intended deliverables, and current checkout availability.",
+    "Review the $49 Quick Marketing Audit offer. Checkout is currently paused while fulfillment is re-verified; no payment is accepted until verification is complete.",
 }
 
 const idealFor = [
@@ -27,15 +27,15 @@ export default async function QuickMarketingAuditPage() {
   const checkoutReady = await isQuickAuditRuntimeLaunchEnabled()
 
   return (
-    <>
+    <div className="ams-public-page">
       <AmsPublicHeader />
-      <main className="ams-public-page ams-public-page min-h-screen bg-background px-4 py-10 sm:px-6 lg:py-16">
+      <main id="main-content" tabIndex={-1} className="min-h-screen bg-background px-4 py-10 sm:px-6 lg:py-16">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
         <section className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
           <div className="space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm text-muted-foreground">
               <Sparkles className="h-4 w-4 text-primary" />
-              {checkoutReady ? "Quick Marketing Audit — checkout available" : "Prelaunch offer — checkout paused"}
+              AMS Quick Marketing Audit offer
             </div>
 
             <div className="space-y-4">
@@ -43,9 +43,7 @@ export default async function QuickMarketingAuditPage() {
                 Find what is costing your marketing attention, leads, and sales.
               </h1>
               <p className="max-w-2xl text-lg text-muted-foreground sm:text-xl">
-                {checkoutReady
-                  ? "The AMS Quick Marketing Audit provides a focused outside review of your current marketing and a practical plan for what to fix next."
-                  : "This planned offer will provide a focused marketing review and practical next steps. AMS is not accepting orders or payments while business readiness is being completed."}
+                The $49 AMS Quick Marketing Audit is intended to provide a focused outside review of your marketing and a practical plan for what to fix next when available.
               </p>
             </div>
 
@@ -59,7 +57,7 @@ export default async function QuickMarketingAuditPage() {
                 </Button>
               ) : (
                 <Button asChild size="lg" variant="secondary">
-                  <a href="#quick-audit-status">Checkout temporarily paused</a>
+                  <a href="mailto:kimberleyaversbiz@gmail.com?subject=AMS%20%2449%20Marketing%20Audit%20Inquiry">Email us about the $49 audit</a>
                 </Button>
               )}
               <Button asChild size="lg" variant="outline">
@@ -70,23 +68,23 @@ export default async function QuickMarketingAuditPage() {
             <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-2">
                 <Clock3 className="h-4 w-4 text-primary" />
-                {checkoutReady ? "Delivery target" : "Planned delivery target"}: {QUICK_MARKETING_AUDIT.deliveryWindow}
+                Delivery target when available: {QUICK_MARKETING_AUDIT.deliveryWindow}
               </span>
               <span className="inline-flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-primary" />
-                {checkoutReady ? "One-time purchase. No subscription." : "No payments accepted during prelaunch."}
+                {checkoutReady ? "One-time purchase. No subscription." : "Inquiry only. No orders or payments."}
               </span>
             </div>
           </div>
 
           <Card className="border-primary/30" id="quick-audit-status">
             <CardHeader>
-              <CardDescription>{checkoutReady ? "Launch price" : "Planned launch price"}</CardDescription>
+              <CardDescription>Launch price</CardDescription>
               <CardTitle className="text-4xl">{QUICK_MARKETING_AUDIT.priceLabel}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-5">
               <div>
-                <p className="mb-3 text-sm font-medium">{checkoutReady ? "You receive:" : "Planned deliverables:"}</p>
+                <p className="mb-3 text-sm font-medium">Intended deliverables when available:</p>
                 <ul className="space-y-3">
                   {QUICK_MARKETING_AUDIT.deliverables.map((item) => (
                     <li className="flex gap-3 text-sm text-muted-foreground" key={item}>
@@ -105,14 +103,13 @@ export default async function QuickMarketingAuditPage() {
                 <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
                   <p className="font-medium">Checkout is temporarily paused.</p>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    AMS is in prelaunch mode. Orders and payments remain closed while required business licensing and fulfillment readiness are being completed.
+                    Checkout is currently paused while fulfillment is re-verified. No payment is accepted until verification is complete. Business readiness and owner approval are also required.
                   </p>
+                  <a className="mt-3 inline-block font-medium text-primary underline" href="mailto:kimberleyaversbiz@gmail.com?subject=AMS%20%2449%20Marketing%20Audit%20Inquiry">Ask about availability by email</a>
                 </div>
               )}
               <p className="text-xs leading-relaxed text-muted-foreground">
-                {checkoutReady
-                  ? "Secure checkout is handled by Stripe. At checkout we collect the business details needed to begin the review. AMS does not promise specific revenue or ranking outcomes."
-                  : "Checkout is unavailable. No payment or order is accepted on this page until a separately approved launch."}
+                When checkout is available, Stripe handles payment and the checkout form collects the business details needed to begin the review. AMS does not promise specific revenue or ranking outcomes.
               </p>
             </CardContent>
           </Card>
@@ -132,34 +129,30 @@ export default async function QuickMarketingAuditPage() {
         <section className="grid gap-6 lg:grid-cols-2">
           <Card>
             <CardHeader>
-              <CardTitle>{checkoutReady ? "What happens after you buy" : "Planned fulfillment process"}</CardTitle>
-              <CardDescription>A simple delivery process with no fake automation claims.</CardDescription>
+              <CardTitle>Intended process when the offer is available</CardTitle>
+              <CardDescription>This describes the intended service; it does not mean checkout is open.</CardDescription>
             </CardHeader>
             <CardContent>
               <ol className="space-y-4 text-sm text-muted-foreground">
                 <li><strong className="text-foreground">1. Checkout.</strong> Stripe collects payment and the core business details we need to start.</li>
                 <li><strong className="text-foreground">2. Review.</strong> AMS reviews your positioning, offer, website or social presence, and the challenge you identified.</li>
                 <li><strong className="text-foreground">3. Build.</strong> We turn the findings into specific fixes, stronger copy, and a 7-day action plan.</li>
-                <li><strong className="text-foreground">4. Deliver.</strong> Your completed audit is delivered within 48 hours.</li>
+                <li><strong className="text-foreground">4. Deliver.</strong> When the offer is available, delivery is targeted within 48 hours.</li>
               </ol>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Why this is the first AMS offer</CardTitle>
-              <CardDescription>Useful now, automatable later.</CardDescription>
+              <CardTitle>About this AMS offer</CardTitle>
+              <CardDescription>A focused review with a defined scope.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 text-sm text-muted-foreground">
               <p>
-                {checkoutReady
-                  ? "AMS is bringing its agent platform online in controlled stages. This audit is deliberately simple: buyers receive the deliverable described while deeper workflows continue through production verification."
-                  : "AMS is preparing the audit service while its broader agent platform progresses through controlled verification. No public sale is open."}
+                AMS is bringing its agent platform online in controlled stages. This audit is intended to provide the listed deliverables when available; business readiness, fulfillment verification and separate owner approval are required before checkout resumes.
               </p>
               <p>
-                {checkoutReady
-                  ? "This purchase covers the outcome described on this page, not a promise that every historical AMS agent is fully autonomous."
-                  : "The offer details are a preview, not an invitation to purchase. A separate approved launch will be required before sales resume."}
+                The offer scope does not imply that every AMS agent is autonomous or production-ready. Review the availability notice above before planning a purchase.
               </p>
             </CardContent>
           </Card>
@@ -167,6 +160,6 @@ export default async function QuickMarketingAuditPage() {
       </div>
     </main>
       <AmsPublicFooter />
-    </>
+    </div>
   )
 }

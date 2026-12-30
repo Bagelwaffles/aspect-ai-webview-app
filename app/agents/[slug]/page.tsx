@@ -32,30 +32,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const offer = getAgentSalesOffer(agent, subscriptionCheckoutLive, auditCheckoutLive)
   return {
     title: `${agent.name} | Aspect Marketing Solutions`,
-    description: `${agent.description} ${offer.price}. ${offer.detail} Review current availability before purchase.`,
+    description: `${agent.description} ${offer.price}. Review current availability and verified capabilities.`,
   }
 }
 
-function salesSteps(
-  mode: ReturnType<typeof getAgentSalesOffer>["mode"],
-  checkoutAvailable: boolean,
-) {
-  if (mode === "subscription" && !checkoutAvailable) {
+function salesSteps(mode: ReturnType<typeof getAgentSalesOffer>["mode"], subscriptionCheckoutLive: boolean, auditCheckoutLive: boolean) {
+  if (mode === "subscription" && !subscriptionCheckoutLive) {
     return [
-      ["1", "Review the Live capability", "This agent is production-verified and remains available for existing entitled customers."],
-      ["2", "Check plan availability", "New AMS subscription checkout is currently paused."],
-      ["3", "Return when checkout opens", "No new subscription payment can be started while the sales gate is closed."],
+      ["1", "Review the capability", "This agent is production-verified for existing entitled customers."],
+      ["2", "Review plan availability", "New subscription checkout is paused."],
+      ["3", "Contact AMS", "No new subscription payment is accepted while the sales gate is closed."],
     ]
   }
-
-  if (mode === "one-time" && !checkoutAvailable) {
-    return [
-      ["1", "Review the audit offer", "See the intended scope and deliverables for the $49 Quick Marketing Audit."],
-      ["2", "Check availability", "Checkout is paused and no payment is accepted."],
-      ["3", "Order when available", "AMS will reopen checkout only after the required launch checks are complete."],
-    ]
-  }
-
   if (mode === "subscription") {
     return [
       ["1", "Choose a plan", "Pick Starter, Growth, or Pro based on the shared monthly credit pool you need."],
@@ -64,11 +52,19 @@ function salesSteps(
     ]
   }
 
+  if (mode === "one-time" && auditCheckoutLive) {
+    return [
+      ["1", "Review the audit offer", "Review its scope and confirm checkout availability on the audit page."],
+      ["2", "Use the approved checkout", "Submit the required business information through the verified checkout."],
+      ["3", "Receive the result", "The native AMS fulfillment path stores the customer result."],
+    ]
+  }
+
   if (mode === "one-time") {
     return [
-      ["1", "Start the $49 order", "Use the existing secure Quick Marketing Audit checkout."],
-      ["2", "Submit business context", "AMS uses the supplied business inputs to create the focused audit and action plan."],
-      ["3", "Receive the result", "The native AMS fulfillment path stores and serves the customer result without changing subscription credits."],
+      ["1", "Review current availability", "The $49 one-time offer is listed, but checkout is currently paused while fulfillment is re-verified."],
+      ["2", "Review the deliverables", "See the five marketing problems, five fixes, improved headline and offer, promotional post, and seven-day action plan included in the offer."],
+      ["3", "Purchase when available", "A purchase path will be presented only after the checkout and fulfillment launch gate is reopened and verified."],
     ]
   }
 
@@ -97,10 +93,7 @@ export default async function AgentSalesPage({ params }: { params: Promise<{ slu
   const auditCheckoutLive = await isQuickAuditRuntimeLaunchEnabled()
   const offer = getAgentSalesOffer(agent, subscriptionCheckoutLive, auditCheckoutLive)
   const outcome = getCategoryOutcome(agent.category)
-  const checkoutAvailable =
-    offer.mode === "subscription" ? subscriptionCheckoutLive :
-    offer.mode === "one-time" ? auditCheckoutLive : true
-  const steps = salesSteps(offer.mode, checkoutAvailable)
+  const steps = salesSteps(offer.mode, subscriptionCheckoutLive, auditCheckoutLive)
   const related = agents
     .filter((candidate) => candidate.slug !== agent.slug && candidate.category === agent.category)
     .slice(0, 3)
@@ -109,9 +102,9 @@ export default async function AgentSalesPage({ params }: { params: Promise<{ slu
   const heroTail = offer.mode === "roadmap" || offer.mode === "beta" ? "" : "to work."
 
   return (
-    <>
+    <div className="ams-public-page">
       <AmsPublicHeader />
-      <main className="ams-public-page ams-public-page min-h-screen bg-background text-foreground">
+      <main id="main-content" tabIndex={-1} className="min-h-screen bg-background text-foreground">
       
 
       <section className="border-b border-border/70 px-5 py-14 sm:px-8 lg:py-20">
@@ -191,7 +184,7 @@ export default async function AgentSalesPage({ params }: { params: Promise<{ slu
             </p>
             <h2 className="text-3xl font-black tracking-tight sm:text-5xl">Understand this AMS agent.</h2>
             <p className="leading-7 text-muted-foreground">
-              Review its capabilities, current release status, and verified-first purchase path before choosing a product.
+              Review its capabilities, current release status, and current availability before choosing a product.
             </p>
           </div>
           {offer.videoEmbedUrl ? (
@@ -207,15 +200,7 @@ export default async function AgentSalesPage({ params }: { params: Promise<{ slu
                 />
               </div>
             </div>
-          ) : (
-            <div role="status" className="rounded-2xl border border-border bg-muted/20 p-6">
-              <p className="font-semibold">Video preview currently unavailable</p>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                The shared sales video could not be verified. You can still review the agent&apos;s capabilities,
-                launch status, and available links on this page.
-              </p>
-            </div>
-          )}
+          ) : null}
         </div>
       </section>
 
@@ -329,7 +314,7 @@ export default async function AgentSalesPage({ params }: { params: Promise<{ slu
       <section className="border-t border-border/70 bg-primary/5 px-5 py-14 sm:px-8 lg:py-20">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div className="max-w-3xl space-y-2">
-            <h2 className="text-3xl font-black tracking-tight sm:text-4xl">{offer.mode === "roadmap" ? "Buy what is ready today." : `Ready for ${agent.name}?`}</h2>
+            <h2 className="text-3xl font-black tracking-tight sm:text-4xl">{offer.mode === "roadmap" ? "Buy what is ready today." : offer.mode === "one-time" ? "Review the Quick Marketing Audit." : `Ready for ${agent.name}?`}</h2>
             <p className="leading-7 text-muted-foreground">{offer.detail}</p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
@@ -340,6 +325,6 @@ export default async function AgentSalesPage({ params }: { params: Promise<{ slu
       </section>
     </main>
       <AmsPublicFooter />
-    </>
+    </div>
   )
 }

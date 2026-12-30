@@ -10,6 +10,7 @@ import styles from "./agents.module.css"
 
 import { agents, agentStatusCounts, statusMeta, type AgentStatus } from "./agentCatalog"
 import { getAgentSalesOffer } from "./agentSales"
+import { selectCatalogAgents } from "./catalog-view"
 
 const categoryOptions = [
   "All",
@@ -31,18 +32,10 @@ type StatusFilter = (typeof statusOptions)[number]
 
 const subscriptionCheckoutLive =
   process.env.NEXT_PUBLIC_AMS_SUBSCRIPTION_CHECKOUT_ENABLED?.trim().toLowerCase() === "true"
-const auditCheckoutLive =
-  process.env.NEXT_PUBLIC_AMS_QUICK_AUDIT_CHECKOUT_ENABLED?.trim().toLowerCase() === "true"
 
 const operatingSteps = [
   ["01", "Choose the business job", "Start with the outcome you need: content, lead generation support, email sequences, SEO, product packaging, analytics, or another scoped workflow."],
-  ["02", "Check availability before buying", subscriptionCheckoutLive && auditCheckoutLive
-    ? "The seven Live agents and the $49 Quick Marketing Audit are available through their separate checkout paths. Beta and roadmap agents remain clearly labeled."
-    : !subscriptionCheckoutLive && !auditCheckoutLive
-      ? "The seven Live agents remain production-verified, but both subscription and Quick Marketing Audit checkout are paused. No new payments are accepted."
-      : !subscriptionCheckoutLive
-        ? "The seven Live agents remain production-verified, but subscription checkout is paused. The Quick Marketing Audit has a separate available checkout."
-        : "Subscription checkout is available, but the $49 Quick Marketing Audit checkout is paused. No audit payment is accepted."],
+  ["02", "Check availability before buying", subscriptionCheckoutLive ? "Live agents are included in the existing AMS subscription offer when subscription checkout is available. The $49 Quick Marketing Audit is a separate one-time offer; review its runtime-gated offer page for current checkout availability. Beta and roadmap agents are clearly labeled and are not sold as finished products." : "Seven agents remain production-verified Live, but new subscription checkout is paused. The $49 Quick Marketing Audit is a separate one-time offer, but review its runtime-gated offer page for current checkout availability. Beta and roadmap agents are clearly labeled and are not sold as finished products."],
   ["03", "Keep humans in control", "Sensitive actions, publishing, credentials, payments, and privileged system changes stay behind explicit authorization and verification boundaries."],
   ["04", "Expand as agents graduate", "AMS can add newly verified agents to the commercial catalog only after their production path, controls, and customer experience are proven."],
 ]
@@ -50,22 +43,19 @@ const operatingSteps = [
 export default function AgentsPage() {
   const [category, setCategory] = useState<CategoryFilter>("All")
   const [status, setStatus] = useState<StatusFilter>("All")
+  const [showRoadmap, setShowRoadmap] = useState(false)
 
   const filteredAgents = useMemo(
-    () =>
-      agents.filter((agent) => {
-        const categoryMatch = category === "All" || agent.category === category
-        const statusMatch = status === "All" || agent.status === status
-        return categoryMatch && statusMatch
-      }),
-    [category, status],
+    () => selectCatalogAgents(category, status, showRoadmap),
+    [category, status, showRoadmap],
   )
 
   const counts = agentStatusCounts
 
   return (
-    <main className={`${styles.network} ams-public-page`}>
+    <div className={`${styles.network} ams-public-page`}>
       <AmsPublicHeader />
+      <main id="main-content" tabIndex={-1}>
       
 
       <section className={styles.hero}>
@@ -75,9 +65,9 @@ export default function AgentsPage() {
           <div className={styles.heroCopy}>
             <p>
               {subscriptionCheckoutLive ? (
-                <>Browse the complete AMS catalog, open a dedicated sales page for every agent, and buy the capabilities that are actually available today. Seven verified Live agents are included in AMS subscriptions starting at $29/month. The Quick Marketing Audit remains a separate $49 one-time service. Everything else stays visible as Beta, Setup Required, Planned, or Blocked so you can see what is coming without being sold vaporware.</>
+                <>Browse the complete AMS catalog, open a dedicated sales page for every agent, and buy the capabilities that are actually available today. Seven verified Live agents are included in AMS subscriptions starting at $29/month. The Quick Marketing Audit is a separate $49 one-time offer; review its runtime-gated offer page for current checkout availability. Everything else stays visible as Beta, Setup Required, Planned, or Blocked so you can see what is coming without being sold vaporware.</>
               ) : (
-                <>Browse the complete AMS catalog and review the capabilities already proven in production. {subscriptionCheckoutLive ? "Subscription checkout is available." : "Subscription checkout is paused."} {auditCheckoutLive ? "The $49 Quick Marketing Audit checkout is available." : "The $49 audit offer remains visible for review, but checkout is paused and no payment is accepted."} Everything else stays visible as Beta, Setup Required, Planned, or Blocked.</>
+                <>Browse the complete AMS catalog and review the capabilities already proven in production. Seven agents remain verified Live, but new subscription checkout is paused. The Quick Marketing Audit is a separate $49 one-time offer, but checkout is currently paused unless the separate audit launch gates pass. Everything else stays visible as Beta, Setup Required, Planned, or Blocked.</>
               )}
             </p>
             <div className={styles.heroActions}>
@@ -107,7 +97,7 @@ export default function AgentsPage() {
               {subscriptionCheckoutLive ? "Content, lead magnets, email campaigns, nurture, outreach, SEO, and product creation are already included in AMS subscriptions. Explore every Live agent below or compare plans to put the full team to work." : "Content, lead magnets, email campaigns, nurture, outreach, SEO, and product creation have production-verified paths. Subscription checkout is temporarily paused; explore the agents now and keep pricing visible for reactivation."}
             </p>
             <div className={styles.heroActions}>
-              <a className={styles.primary} href="#catalog">Explore all 33 agents <span>↓</span></a>
+              <a className={styles.primary} href="#catalog">Explore the catalog <span>↓</span></a>
               <Link className={styles.secondary} href="/pricing#plans">{subscriptionCheckoutLive ? "Get 7 Live agents" : "View pricing + pause status"} <span>↗</span></Link>
             </div>
           </div>
@@ -132,6 +122,7 @@ export default function AgentsPage() {
                   className={`${styles.filter} ${category === option ? styles.filterActive : ""}`}
                   key={option}
                   type="button"
+                  aria-pressed={category === option}
                   onClick={() => setCategory(option)}
                 >
                   {option}
@@ -147,6 +138,7 @@ export default function AgentsPage() {
                   className={`${styles.filter} ${status === option ? styles.filterActive : ""}`}
                   key={option}
                   type="button"
+                  aria-pressed={status === option}
                   onClick={() => setStatus(option)}
                 >
                   {option === "All" ? "All statuses" : statusMeta[option].label}
@@ -156,13 +148,29 @@ export default function AgentsPage() {
           </div>
         </div>
 
-        <div className={styles.catalogHeading}>
+        <div className={styles.catalogScope}>
+          <p>
+            {status !== "All" ? `Filtered to ${statusMeta[status].label} capabilities.` : showRoadmap
+              ? "Full roadmap view: Live, Beta, Setup Required, Planned, and Blocked capabilities."
+              : "Showing production-verified Live agents first. The full roadmap remains available whenever you want it."}
+          </p>
+          <button
+            className={`${styles.filter} ${showRoadmap ? styles.filterActive : ""}`}
+            type="button"
+            aria-expanded={showRoadmap}
+            onClick={() => { setShowRoadmap((current) => !current); setStatus("All"); setCategory("All") }}
+          >
+            {showRoadmap ? "Show Live agents only" : `Show full ${agents.length}-agent roadmap`}
+          </button>
+        </div>
+
+        <div className={styles.catalogHeading} aria-live="polite" aria-atomic="true">
           <div>
-            <p className={styles.kicker}>Sales catalog</p>
-            <h2>{filteredAgents.length} agents in view.</h2>
+            <p className={styles.kicker}>{status !== "All" ? statusMeta[status].label : showRoadmap ? "Full catalog" : "Available now"}</p>
+            <h2>{filteredAgents.length} {status !== "All" ? `${statusMeta[status].label} agents in view.` : showRoadmap ? "agents in view." : "Live agents in view."}</h2>
           </div>
           <p>
-            Every card shows the real commercial state. “Available now” routes to an existing purchase path. Beta and roadmap agents stay visible for comparison,
+            Subscription cards reflect the public sales gate; the audit card links to the runtime-verified offer page. “Available now” routes to an existing purchase path. Beta and roadmap agents stay visible for comparison,
             but AMS does not attach a fake price or checkout button to unfinished functionality.
           </p>
         </div>
@@ -171,7 +179,7 @@ export default function AgentsPage() {
           <div className={styles.catalog}>
             {filteredAgents.map((agent, index) => {
               const meta = statusMeta[agent.status]
-              const offer = getAgentSalesOffer(agent, subscriptionCheckoutLive, auditCheckoutLive)
+              const offer = getAgentSalesOffer(agent, subscriptionCheckoutLive)
               return (
                 <article className={styles.card} data-status={meta.visual} key={agent.name}>
                   <div className={styles.cardTop}>
@@ -235,7 +243,7 @@ export default function AgentsPage() {
         <div className={styles.sectionHead}>
           <div>
             <p className={styles.kicker}>Availability means something here</p>
-            <h2>Buy the verified layer. See the roadmap behind it.</h2>
+            <h2>Explore verified capabilities. See the roadmap behind them.</h2>
           </div>
           <p>
             The full catalog is intentionally larger than the paid catalog. AMS only promotes an agent toward Live after its real execution path,
@@ -263,7 +271,7 @@ export default function AgentsPage() {
       <section className={`${styles.section} ${styles.explain}`}>
         <div className={styles.explainLeft}>
           <p className={styles.kicker}>How buying AMS works</p>
-          <h2>One catalog. Clear purchase paths.</h2>
+          <h2>One catalog. Clear availability.</h2>
           <p>
             Customers should be able to discover an agent, understand what it does, review its verified status, and know immediately whether it can be purchased today.
             AMS keeps commercial access separate from roadmap visibility so the store can grow without making claims the product cannot support.
@@ -281,9 +289,9 @@ export default function AgentsPage() {
       <section className={styles.cta}>
         <div className={styles.ctaInner}>
           <div>
-            <h2>{subscriptionCheckoutLive ? "Ready to put the Live agents to work?" : "Seven Live agents are verified and ready for reactivation."}</h2>
+            <h2>{subscriptionCheckoutLive ? "Ready to put the Live agents to work?" : "Seven Live agents are production-verified. Review current availability."}</h2>
             <p>
-              {subscriptionCheckoutLive ? "Start with the shared-credit AMS subscription and get access to the seven production-verified Live agents. The catalog will expand as additional agents earn their production status." : "Paid AI execution is intentionally paused in zero-cost mode, so subscription checkout is closed for now. Review the verified catalog and current pricing without starting a charge."}
+              {subscriptionCheckoutLive ? "Start with the shared-credit AMS subscription and get access to the seven production-verified Live agents. The catalog will expand as additional agents earn their production status." : "New subscription checkout is closed for now. Review the verified catalog and current pricing without starting a charge."}
             </p>
           </div>
           <Link className={styles.ctaButton} href="/pricing#plans">{subscriptionCheckoutLive ? "Choose a plan" : "View pricing"} <span>↗</span></Link>
@@ -291,7 +299,8 @@ export default function AgentsPage() {
       </section>
 
       
-          <AmsPublicFooter />
-</main>
+          </main>
+      <AmsPublicFooter />
+</div>
   )
 }

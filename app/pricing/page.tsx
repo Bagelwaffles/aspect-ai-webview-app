@@ -7,9 +7,9 @@ import { BillingActionButton } from "@/components/billing-actions"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { isSubscriptionCheckoutEnabled } from "@/lib/content-agent-launch"
-import { isQuickAuditRuntimeLaunchEnabled } from "@/lib/server/quick-audit-runtime"
 import { CREDIT_TOPUP_PACKS } from "@/lib/credit-topups"
 import { QUICK_MARKETING_AUDIT } from "@/lib/quick-marketing-audit"
+import { isQuickAuditRuntimeLaunchEnabled } from "@/lib/server/quick-audit-runtime"
 import { monthlyCreditsForPlan } from "@/lib/server/entitlements"
 import {
   SUBSCRIPTION_INCLUDED_AGENT_COUNT,
@@ -105,23 +105,27 @@ const REQUEST_OFFERS = [
 
 export const dynamic = "force-dynamic"
 
+export const metadata = {
+  title: "AMS Pricing | Aspect Marketing Solutions",
+  description: "Compare AMS subscription plans and the $49 Quick Marketing Audit, and review current checkout availability before purchase.",
+}
+
 export default async function PricingPage() {
   const subscriptionCheckoutLive = isSubscriptionCheckoutEnabled()
-  const auditCheckoutLive = await isQuickAuditRuntimeLaunchEnabled()
-  const topupCheckoutLive =
-    process.env.NEXT_PUBLIC_AMS_CREDIT_TOPUP_CHECKOUT_ENABLED?.trim().toLowerCase() === "true"
+  const auditCheckoutReady = await isQuickAuditRuntimeLaunchEnabled()
+  const topupCheckoutLive = process.env.NEXT_PUBLIC_AMS_CREDIT_TOPUP_CHECKOUT_ENABLED?.trim().toLowerCase() === "true"
 
   return (
-    <>
+    <div className="ams-public-page">
       <AmsPublicHeader />
-      <main className="ams-public-page ams-public-page min-h-screen bg-background px-4 py-8 sm:px-6 lg:py-12">
+      <main id="main-content" tabIndex={-1} className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:py-12">
       <div className="mx-auto max-w-6xl space-y-12">
         <header className="space-y-5">
           <div className="max-w-3xl space-y-4">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Simple pricing</p>
             <h1 className="text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">Choose the simplest way to start.</h1>
             <p className="text-lg leading-8 text-muted-foreground">
-              The {SUBSCRIPTION_INCLUDED_AGENT_COUNT} Live agents are production-verified. Subscription checkout is {subscriptionCheckoutLive ? "available" : "paused"}. The $49 Quick Marketing Audit is a separate offer; its checkout is {auditCheckoutLive ? "available" : "paused, and no payment is accepted"}.
+              Use the AMS subscription when you want ongoing access to the {SUBSCRIPTION_INCLUDED_AGENT_COUNT} Live agents. Choose the $49 Quick Marketing Audit when you want one focused marketing review without a subscription.
             </p>
           </div>
 
@@ -151,11 +155,13 @@ export default async function PricingPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm leading-6 text-muted-foreground">
-                  Review the intended $49 marketing audit deliverables: specific fixes, stronger copy, and a practical 7-day action plan. {auditCheckoutLive ? "Checkout is available." : "Checkout is paused; no payment is accepted."}
+                  {auditCheckoutReady
+                     ? "Get a focused marketing review, specific fixes, stronger copy, and a practical 7-day action plan. No subscription required."
+                     : "Review the $49 audit offer and intended deliverables. Checkout is currently paused while fulfillment is re-verified; no payment is accepted until verification is complete."}
                 </p>
                 <Button asChild variant="outline">
                   <Link href={QUICK_MARKETING_AUDIT.landingPath}>
-                    {auditCheckoutLive ? "Get the $49 Audit" : "Check audit availability"}
+                    {auditCheckoutReady ? "Get the $49 Audit" : "Check audit availability"}
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
@@ -174,21 +180,18 @@ export default async function PricingPage() {
           </div>
         </header>
 
-        {!subscriptionCheckoutLive || !auditCheckoutLive ? (
+        {(!subscriptionCheckoutLive || !auditCheckoutReady) ? (
           <Card className="border-amber-500/40 bg-amber-500/10">
             <CardHeader>
-              <CardTitle>New paid checkout is currently paused</CardTitle>
+              <CardTitle>Review current checkout availability</CardTitle>
               <CardDescription>
-                {!subscriptionCheckoutLive && !auditCheckoutLive
-                  ? "New subscription and Quick Marketing Audit checkout are paused. No new payments are accepted."
-                  : !subscriptionCheckoutLive
-                    ? "New subscription checkout is paused. Existing customers can still manage their accounts."
-                    : "Quick Marketing Audit checkout is paused. No audit payment is accepted."}
+                {!subscriptionCheckoutLive ? "New subscription checkout is paused. Existing subscribers can still manage their accounts." : "Subscription checkout is available."} {auditCheckoutReady ? "The $49 Quick Marketing Audit has its own separate checkout; review its details." : "The $49 Quick Marketing Audit checkout is currently paused while fulfillment is re-verified; no payment is accepted until verification is complete."}
               </CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-wrap gap-3">
-              {!subscriptionCheckoutLive ? <Button asChild variant="outline"><Link href="#plans">Review plan availability</Link></Button> : null}
-              {!auditCheckoutLive ? <Button asChild><Link href={QUICK_MARKETING_AUDIT.landingPath}>Check audit availability</Link></Button> : null}
+            <CardContent>
+              <Button asChild>
+                <Link href={QUICK_MARKETING_AUDIT.landingPath}>{auditCheckoutReady ? "Get the $49 Audit" : "Check audit availability"}</Link>
+              </Button>
             </CardContent>
           </Card>
         ) : null}
@@ -258,19 +261,19 @@ export default async function PricingPage() {
         <section className="space-y-5">
           <div className="space-y-2">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">One-time option</p>
-            <h2 className="text-3xl font-black tracking-tight sm:text-4xl">{auditCheckoutLive ? "Not ready for a subscription? Start with the $49 Audit." : "Review the $49 Quick Marketing Audit offer."}</h2>
+            <h2 className="text-3xl font-black tracking-tight sm:text-4xl">Not ready for a subscription? Review the $49 Audit.</h2>
           </div>
           <Card className="border-primary/40 bg-primary/5">
             <CardContent className="grid gap-6 p-6 lg:grid-cols-[1fr_auto] lg:items-center">
               <div className="space-y-3">
                 <div className="text-3xl font-black">{QUICK_MARKETING_AUDIT.priceLabel}</div>
                 <p className="max-w-3xl leading-7 text-muted-foreground">
-                  Intended delivery target: {QUICK_MARKETING_AUDIT.deliveryWindow}. Intended deliverables: {QUICK_MARKETING_AUDIT.deliverables.join(", ")}. {auditCheckoutLive ? "Checkout is available." : "Checkout is paused; no payment is accepted."}
+                  Intended delivery target when available: {QUICK_MARKETING_AUDIT.deliveryWindow}. Intended deliverables: {QUICK_MARKETING_AUDIT.deliverables.join(", ")}. {auditCheckoutReady ? "Checkout is currently available for this separate one-time offer." : "Checkout is paused while fulfillment is re-verified; no payment is accepted until verification is complete."}
                 </p>
               </div>
               <Button asChild size="lg">
                 <Link href={QUICK_MARKETING_AUDIT.landingPath}>
-                  {auditCheckoutLive ? "Buy the $49 Audit" : "Check audit availability"}
+                  {auditCheckoutReady ? "Buy the $49 Audit" : "Check audit availability"}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
@@ -338,9 +341,7 @@ export default async function PricingPage() {
                   ))}
                 </div>
                 <p>
-                  Monthly plan credits are used first. {topupCheckoutLive
-                    ? "New credit top-ups are available for eligible subscribers through web billing."
-                    : "New credit top-up purchases are paused during AMS prelaunch. No top-up payment is accepted."} Credit purchases are not offered inside the Android app.
+                  Monthly plan credits are used first. {topupCheckoutLive ? "Eligible subscribers can purchase credit top-ups through web billing." : "New credit top-up purchases are paused. No top-up payment is accepted."} Credit purchases are not offered inside the Android app.
                 </p>
               </div>
             </div>
@@ -349,6 +350,6 @@ export default async function PricingPage() {
       </div>
     </main>
       <AmsPublicFooter />
-    </>
+    </div>
   )
 }
