@@ -139,3 +139,12 @@ test("refund page does not claim a complete published billing policy exists", ()
   assert.doesNotMatch(refundPage, /governed by the published AMS billing policy/i)
   assert.match(termsPage, /id="refunds"/)
 })
+
+
+test("Agent Store lifecycle headings do not imply checkout is open", () => {
+  const page = readFileSync(join(process.cwd(), "app/agents/page.tsx"), "utf8")
+  assert.match(page, /Explore verified capabilities\. See the roadmap behind them\./)
+  assert.match(page, /One catalog\. Clear availability\./)
+  assert.doesNotMatch(page, /Buy the verified layer|ready for reactivation/)
+  assert.match(page, /NEXT_PUBLIC_AMS_SUBSCRIPTION_CHECKOUT_ENABLED/)
+})

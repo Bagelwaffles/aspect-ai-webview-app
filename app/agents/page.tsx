@@ -243,7 +243,7 @@ export default function AgentsPage() {
         <div className={styles.sectionHead}>
           <div>
             <p className={styles.kicker}>Availability means something here</p>
-            <h2>Buy the verified layer. See the roadmap behind it.</h2>
+            <h2>Explore verified capabilities. See the roadmap behind them.</h2>
           </div>
           <p>
             The full catalog is intentionally larger than the paid catalog. AMS only promotes an agent toward Live after its real execution path,
@@ -271,7 +271,7 @@ export default function AgentsPage() {
       <section className={`${styles.section} ${styles.explain}`}>
         <div className={styles.explainLeft}>
           <p className={styles.kicker}>How buying AMS works</p>
-          <h2>One catalog. Clear purchase paths.</h2>
+          <h2>One catalog. Clear availability.</h2>
           <p>
             Customers should be able to discover an agent, understand what it does, review its verified status, and know immediately whether it can be purchased today.
             AMS keeps commercial access separate from roadmap visibility so the store can grow without making claims the product cannot support.
@@ -289,7 +289,7 @@ export default function AgentsPage() {
       <section className={styles.cta}>
         <div className={styles.ctaInner}>
           <div>
-            <h2>{subscriptionCheckoutLive ? "Ready to put the Live agents to work?" : "Seven Live agents are verified and ready for reactivation."}</h2>
+            <h2>{subscriptionCheckoutLive ? "Ready to put the Live agents to work?" : "Seven Live agents are production-verified. Review current availability."}</h2>
             <p>
               {subscriptionCheckoutLive ? "Start with the shared-credit AMS subscription and get access to the seven production-verified Live agents. The catalog will expand as additional agents earn their production status." : "New subscription checkout is closed for now. Review the verified catalog and current pricing without starting a charge."}
             </p>
