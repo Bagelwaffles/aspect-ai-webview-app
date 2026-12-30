@@ -65,3 +65,13 @@ test("inquiry path remains available without taking payment", () => {
   }
   assert.match(read("components/ams-public-footer.tsx"), /mailto:kimberleyaversbiz@gmail\.com/)
 })
+
+
+test("new payment gates are distinct from content execution and fail closed by default", () => {
+  assert.match(read("app/api/billing/checkout/route.ts"), /launchEnabled: isSubscriptionCheckoutEnabled/)
+  assert.match(read("lib/server/quick-audit-runtime.ts"), /NEXT_PUBLIC_AMS_QUICK_AUDIT_CHECKOUT_ENABLED[^\n]*return false/)
+  assert.match(read("lib/server/credit-topup-checkout.ts"), /NEXT_PUBLIC_AMS_CREDIT_TOPUP_CHECKOUT_ENABLED/)
+  assert.match(read("app/page.tsx"), /isSubscriptionCheckoutEnabled\(\)/)
+  assert.match(read("app/pricing/page.tsx"), /isSubscriptionCheckoutEnabled\(\)/)
+  assert.match(read("app/agents/page.tsx"), /NEXT_PUBLIC_AMS_SUBSCRIPTION_CHECKOUT_ENABLED/)
+})

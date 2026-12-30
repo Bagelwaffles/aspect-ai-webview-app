@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { isContentAgentLaunchEnabled } from "@/lib/content-agent-launch"
+import { isSubscriptionCheckoutEnabled } from "@/lib/content-agent-launch"
 import styles from "./marketing.module.css"
 import { AmsPublicHeader } from "@/components/ams-public-header"
 import { AmsPublicFooter } from "@/components/ams-public-footer"
@@ -74,8 +74,10 @@ function cx(...names: string[]) {
   return names.map((name) => styles[name]).filter(Boolean).join(" ")
 }
 
+export const dynamic = "force-dynamic"
+
 export default function HomePage() {
-  const subscriptionCheckoutLive = isContentAgentLaunchEnabled()
+  const subscriptionCheckoutLive = isSubscriptionCheckoutEnabled()
 
   return (
     <div className={`${styles.site} ams-public-page`}>
@@ -99,18 +101,7 @@ export default function HomePage() {
           </h1>
 
           <p className={styles.heroText}>
-            {subscriptionCheckoutLive ? (
-              <>
-                Start with seven production-verified AI agents from $29/month, or choose the
-                $49 Quick Marketing Audit for a focused one-time review. AMS also supports content,
-                lead generation, follow-up, visibility, creator workflows, and day-to-day operations —
-                with human control where it matters.
-              </>
-            ) : (
-              <>
-                We help small businesses identify why their marketing may not be attracting customers and plan practical improvements. Ask us about the $49 Quick Marketing Audit or explore our AI marketing tools. Online payments and paid AI execution are currently unavailable.
-              </>
-            )}
+            We help small businesses identify why their marketing may not be attracting customers and plan practical improvements. Ask us about the $49 Quick Marketing Audit or explore our seven production-verified AI agents from $29/month. Review current availability before ordering.
           </p>
 
           <div className={styles.heroActions}>
@@ -246,7 +237,7 @@ export default function HomePage() {
           <p>
             {subscriptionCheckoutLive
               ? "These are three of the seven live agents included in AMS plans. The full Agent Store shows all 33 agents and their current status."
-              : "These are three of the seven production-verified Live agents. Subscription checkout is temporarily paused; the full Agent Store still shows all 33 agents and their current status."}
+              : "These are three of the seven production-verified Live agents. New subscription checkout is paused; the full Agent Store shows the complete roadmap."}
           </p>
         </div>
 
@@ -303,7 +294,7 @@ export default function HomePage() {
       <section className={styles.auditBand}>
         <div>
           <p className={styles.kicker}>Need a fast answer before a subscription?</p>
-          <h2>Start with the $49 Quick Marketing Audit.</h2>
+          <h2>Ask about the $49 Quick Marketing Audit.</h2>
           <p>
             The intended service includes a focused review of your marketing, prioritized fixes, stronger messaging,
             and a practical 7-day action plan. Email us to discuss availability; no payment is requested.

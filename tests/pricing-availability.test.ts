@@ -9,7 +9,11 @@ test("pricing leads with the two real customer choices", () => {
   assert.ok(page.includes(`${SUBSCRIPTION_MARKER}`))
   assert.ok(page.includes("Quick Marketing Audit — $49"))
   assert.ok(page.includes("Compare plans"))
-  assert.ok(page.includes("Get the $49 Audit"))
+  assert.ok(page.includes("isSubscriptionCheckoutEnabled"))
+  assert.ok(page.includes("isQuickAuditRuntimeLaunchEnabled"))
+  assert.ok(page.includes('auditCheckoutReady ? "Get the $49 Audit" : "Check audit availability"'))
+  assert.match(page, /no payment is accepted until verification is complete/i)
+  assert.match(page, /NEXT_PUBLIC_AMS_CREDIT_TOPUP_CHECKOUT_ENABLED/)
 })
 
 test("standalone reference rates remain non-purchasable", () => {

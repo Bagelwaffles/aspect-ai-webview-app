@@ -12,6 +12,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 import { agents, getAgent, statusMeta } from "../agentCatalog"
 import { getAgentSalesOffer, getCategoryOutcome } from "../agentSales"
+import { isSubscriptionCheckoutEnabled } from "@/lib/content-agent-launch"
+
+export const dynamic = "force-dynamic"
 
 export function generateStaticParams() {
   return agents.map((agent) => ({ slug: agent.slug }))
@@ -23,14 +26,21 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (!agent) return {}
 
-  const offer = getAgentSalesOffer(agent)
+  const offer = getAgentSalesOffer(agent, isSubscriptionCheckoutEnabled())
   return {
     title: `${agent.name} | Aspect Marketing Solutions`,
     description: `${agent.description} ${offer.price}. Review current availability and verified capabilities.`,
   }
 }
 
-function salesSteps(mode: ReturnType<typeof getAgentSalesOffer>["mode"]) {
+function salesSteps(mode: ReturnType<typeof getAgentSalesOffer>["mode"], subscriptionCheckoutLive: boolean) {
+  if (mode === "subscription" && !subscriptionCheckoutLive) {
+    return [
+      ["1", "Review the capability", "This agent is production-verified for existing entitled customers."],
+      ["2", "Review plan availability", "New subscription checkout is paused."],
+      ["3", "Contact AMS", "No new subscription payment is accepted while the sales gate is closed."],
+    ]
+  }
   if (mode === "subscription") {
     return [
       ["1", "Choose a plan", "Pick Starter, Growth, or Pro based on the shared monthly credit pool you need."],
@@ -68,9 +78,9 @@ export default async function AgentSalesPage({ params }: { params: Promise<{ slu
   if (!agent) notFound()
 
   const meta = statusMeta[agent.status]
-  const offer = getAgentSalesOffer(agent)
+  const offer = getAgentSalesOffer(agent, isSubscriptionCheckoutEnabled())
   const outcome = getCategoryOutcome(agent.category)
-  const steps = salesSteps(offer.mode)
+  const steps = salesSteps(offer.mode, isSubscriptionCheckoutEnabled())
   const related = agents
     .filter((candidate) => candidate.slug !== agent.slug && candidate.category === agent.category)
     .slice(0, 3)
@@ -263,7 +273,7 @@ export default async function AgentSalesPage({ params }: { params: Promise<{ slu
             </div>
             <div className="grid gap-5 md:grid-cols-3">
               {related.map((candidate) => {
-                const candidateOffer = getAgentSalesOffer(candidate)
+                const candidateOffer = getAgentSalesOffer(candidate, isSubscriptionCheckoutEnabled())
                 return (
                   <Card key={candidate.slug}>
                     <CardHeader>

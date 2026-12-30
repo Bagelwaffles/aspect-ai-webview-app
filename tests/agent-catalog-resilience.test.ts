@@ -33,7 +33,7 @@ test("marketing audit remains Beta and accurately states checkout is paused pend
 
 test("agent sales pages use lifecycle-aware commercial language", () => {
   const pageSource = readFileSync(new URL("../app/agents/[slug]/page.tsx", import.meta.url), "utf8")
-  assert.match(pageSource, /getAgentSalesOffer\(agent\)/)
+  assert.match(pageSource, /getAgentSalesOffer\(agent, isSubscriptionCheckoutEnabled\(\)\)/)
 
   const live = getAgent("content-agent")
   assert.ok(live)

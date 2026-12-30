@@ -31,7 +31,7 @@ type CategoryFilter = (typeof categoryOptions)[number]
 type StatusFilter = (typeof statusOptions)[number]
 
 const subscriptionCheckoutLive =
-  process.env.NEXT_PUBLIC_AMS_CONTENT_AGENT_LIVE?.trim().toLowerCase() === "true"
+  process.env.NEXT_PUBLIC_AMS_SUBSCRIPTION_CHECKOUT_ENABLED?.trim().toLowerCase() === "true"
 
 const operatingSteps = [
   ["01", "Choose the business job", "Start with the outcome you need: content, lead generation support, email sequences, SEO, product packaging, analytics, or another scoped workflow."],
@@ -67,7 +67,7 @@ export default function AgentsPage() {
               {subscriptionCheckoutLive ? (
                 <>Browse the complete AMS catalog, open a dedicated sales page for every agent, and buy the capabilities that are actually available today. Seven verified Live agents are included in AMS subscriptions starting at $29/month. The Quick Marketing Audit is a separate $49 one-time offer; its checkout is currently paused while fulfillment is re-verified. Everything else stays visible as Beta, Setup Required, Planned, or Blocked so you can see what is coming without being sold vaporware.</>
               ) : (
-                <>Browse the complete AMS catalog and review the capabilities already proven in production. Seven agents remain verified Live, but subscription checkout and paid AI execution are temporarily paused in zero-cost mode. The Quick Marketing Audit is a separate $49 one-time offer, but checkout is currently paused while fulfillment is re-verified. Everything else stays visible as Beta, Setup Required, Planned, or Blocked.</>
+                <>Browse the complete AMS catalog and review the capabilities already proven in production. Seven agents remain verified Live, but new subscription checkout is paused. The Quick Marketing Audit is a separate $49 one-time offer, but checkout is currently paused while fulfillment is re-verified. Everything else stays visible as Beta, Setup Required, Planned, or Blocked.</>
               )}
             </p>
             <div className={styles.heroActions}>
@@ -179,7 +179,7 @@ export default function AgentsPage() {
           <div className={styles.catalog}>
             {filteredAgents.map((agent, index) => {
               const meta = statusMeta[agent.status]
-              const offer = getAgentSalesOffer(agent)
+              const offer = getAgentSalesOffer(agent, subscriptionCheckoutLive)
               return (
                 <article className={styles.card} data-status={meta.visual} key={agent.name}>
                   <div className={styles.cardTop}>
@@ -291,7 +291,7 @@ export default function AgentsPage() {
           <div>
             <h2>{subscriptionCheckoutLive ? "Ready to put the Live agents to work?" : "Seven Live agents are verified and ready for reactivation."}</h2>
             <p>
-              {subscriptionCheckoutLive ? "Start with the shared-credit AMS subscription and get access to the seven production-verified Live agents. The catalog will expand as additional agents earn their production status." : "Paid AI execution is intentionally paused in zero-cost mode, so subscription checkout is closed for now. Review the verified catalog and current pricing without starting a charge."}
+              {subscriptionCheckoutLive ? "Start with the shared-credit AMS subscription and get access to the seven production-verified Live agents. The catalog will expand as additional agents earn their production status." : "New subscription checkout is closed for now. Review the verified catalog and current pricing without starting a charge."}
             </p>
           </div>
           <Link className={styles.ctaButton} href="/pricing#plans">{subscriptionCheckoutLive ? "Choose a plan" : "View pricing"} <span>↗</span></Link>

@@ -28,7 +28,7 @@ export function isSubscriptionAgent(agent: Agent) {
 
 export function getAgentSalesOffer(
   agent: Agent,
-  subscriptionCheckoutLive = process.env.NEXT_PUBLIC_AMS_CONTENT_AGENT_LIVE?.trim().toLowerCase() === "true",
+  subscriptionCheckoutLive = false,
 ): AgentSalesOffer {
   const video = {
     videoEmbedUrl: AMS_AGENT_SALES_VIDEO_EMBED_URL,

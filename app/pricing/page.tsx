@@ -6,7 +6,7 @@ import { ArrowRight, Bot, CreditCard, Sparkles } from "lucide-react"
 import { BillingActionButton } from "@/components/billing-actions"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { isContentAgentLaunchEnabled } from "@/lib/content-agent-launch"
+import { isSubscriptionCheckoutEnabled } from "@/lib/content-agent-launch"
 import { CREDIT_TOPUP_PACKS } from "@/lib/credit-topups"
 import { QUICK_MARKETING_AUDIT } from "@/lib/quick-marketing-audit"
 import { isQuickAuditRuntimeLaunchEnabled } from "@/lib/server/quick-audit-runtime"
@@ -111,8 +111,9 @@ export const metadata = {
 }
 
 export default async function PricingPage() {
-  const contentAgentLive = isContentAgentLaunchEnabled()
+  const subscriptionCheckoutLive = isSubscriptionCheckoutEnabled()
   const auditCheckoutReady = await isQuickAuditRuntimeLaunchEnabled()
+  const topupCheckoutLive = process.env.NEXT_PUBLIC_AMS_CREDIT_TOPUP_CHECKOUT_ENABLED?.trim().toLowerCase() === "true"
 
   return (
     <div className="ams-public-page">
@@ -179,12 +180,12 @@ export default async function PricingPage() {
           </div>
         </header>
 
-        {!contentAgentLive ? (
+        {!subscriptionCheckoutLive ? (
           <Card className="border-amber-500/40 bg-amber-500/10">
             <CardHeader>
               <CardTitle>Subscription checkout is currently paused</CardTitle>
               <CardDescription>
-                No subscription payment can start while the shared AI execution gate is disabled. {auditCheckoutReady ? "The $49 Quick Marketing Audit has its own separate checkout; review its details." : "The $49 Quick Marketing Audit checkout is also paused while fulfillment is re-verified; no payment is accepted until verification is complete."}
+                No new subscription payment can start while the sales gate is disabled. {auditCheckoutReady ? "The $49 Quick Marketing Audit has its own separate checkout; review its details." : "The $49 Quick Marketing Audit checkout is also paused while fulfillment is re-verified; no payment is accepted until verification is complete."}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -231,7 +232,7 @@ export default async function PricingPage() {
                     <li>• Human review and agent guardrails remain in effect</li>
                     <li>• Stripe billing portal access</li>
                   </ul>
-                  {contentAgentLive ? (
+                  {subscriptionCheckoutLive ? (
                     <BillingActionButton label={`Choose ${plan.name}`} endpoint="/api/billing/checkout" plan={plan.slug} />
                   ) : (
                     <div className="space-y-2">
@@ -340,7 +341,7 @@ export default async function PricingPage() {
                   ))}
                 </div>
                 <p>
-                  Monthly plan credits are used first. Top-ups are available from web billing and are not offered inside the Android app while Google Play billing requirements remain separate.
+                  Monthly plan credits are used first. {topupCheckoutLive ? "Eligible subscribers can purchase credit top-ups through web billing." : "New credit top-up purchases are paused. No top-up payment is accepted."} Credit purchases are not offered inside the Android app.
                 </p>
               </div>
             </div>
