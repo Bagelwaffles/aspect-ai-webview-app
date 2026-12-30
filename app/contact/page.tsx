@@ -25,7 +25,7 @@ export default function ContactPage() {
             <Sparkles className="mr-2 h-3.5 w-3.5" />
             Start with AMS
           </Badge>
-          <h1 className="text-4xl font-black tracking-tight sm:text-6xl">Let's talk about your business.</h1>
+          <h1 className="text-4xl font-black tracking-tight sm:text-6xl">Let&apos;s talk about your business.</h1>
           <p className="text-base leading-7 text-muted-foreground sm:text-lg">
             Tell us what you want to improve and ask about the $49 Quick Marketing Audit. Email is our direct contact channel; we are based in Kentucky. Audit checkout is currently paused while fulfillment is re-verified; no payment is accepted until verification is complete.
           </p>
