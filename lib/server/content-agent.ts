@@ -107,8 +107,9 @@ export function isContentAgentProviderConfigured(): boolean {
   return isContentAgentLaunchEnabled() && isAgentRuntimeConfigured()
 }
 
-async function currentWorkspaceProfile(): Promise<CustomerWorkspaceProfile | null> {
+async function currentWorkspaceProfile(subject?: string): Promise<CustomerWorkspaceProfile | null> {
   try {
+    if (subject) return await getCustomerWorkspaceProfile(subject)
     const principal = customerPrincipalFromSession(await getServerSession(authOptions))
     if (!principal) return null
     return await getCustomerWorkspaceProfile(principal.subject)
@@ -118,12 +119,12 @@ async function currentWorkspaceProfile(): Promise<CustomerWorkspaceProfile | nul
   }
 }
 
-export async function runContentAgentProvider(input: ContentAgentInput): Promise<ContentAgentOutput> {
+export async function runContentAgentProvider(input: ContentAgentInput, subject?: string): Promise<ContentAgentOutput> {
   if (!isContentAgentProviderConfigured()) {
     throw new Error("CONTENT_AGENT_TEMPORARILY_UNAVAILABLE")
   }
 
-  const workspaceProfile = await currentWorkspaceProfile()
+  const workspaceProfile = await currentWorkspaceProfile(subject)
 
   return runStructuredAgent(
     {
