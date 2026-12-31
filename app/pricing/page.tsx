@@ -124,7 +124,7 @@ export default async function PricingPage() {
                 Start with a $49 audit, or compare monthly plans.
               </h1>
               <p className="text-lg leading-8 text-muted-foreground">
-                The published offers are a one-time $49 marketing audit and monthly plans at $29, $79, and $149.
+                The published offers are a one-time $49 marketing audit and monthly plans at $29, $79, and $149.{" "}
                 {!subscriptionCheckoutLive && "Online checkout is not open yet for new subscriptions. "}Existing customers can still manage billing.
               </p>
               <p>
