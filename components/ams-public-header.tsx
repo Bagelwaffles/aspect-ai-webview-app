@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useId, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 
 import { AMS_PUBLIC_NAV } from "@/lib/ams-public"
 
@@ -9,20 +9,39 @@ export function AmsPublicHeader() {
   const [open, setOpen] = useState(false)
   const menuId = useId()
 
+  const toggle = useRef<HTMLButtonElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
     if (!open) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false)
+      if (event.key === "Escape") {
+        setOpen(false)
+        toggle.current?.focus()
+      }
     }
+    const outside = (event: Event) => {
+      if (event.target instanceof Node && !panel.current?.contains(event.target) && !toggle.current?.contains(event.target)) setOpen(false)
+    }
+    const desktop = window.matchMedia("(min-width: 1025px)")
+    const close = () => setOpen(false)
+    desktop.addEventListener("change", close)
     window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
+    document.addEventListener("pointerdown", outside)
+    document.addEventListener("focusin", outside)
+    return () => {
+      desktop.removeEventListener("change", close)
+      window.removeEventListener("keydown", onKey)
+      document.removeEventListener("pointerdown", outside)
+      document.removeEventListener("focusin", outside)
+    }
   }, [open])
 
   return (
     <header className="ams-public-header">
       <div className="ams-public-header__inner">
         <Link href="/" className="ams-public-brand" aria-label="Aspect Marketing Solutions home">
-          <span className="ams-public-brand__mark">A</span>
+          <span aria-hidden="true" className="ams-public-brand__mark">A</span>
           <span className="ams-public-brand__name">
             Aspect <strong>Marketing Solutions</strong>
           </span>
@@ -44,6 +63,7 @@ export function AmsPublicHeader() {
             Book $49 audit
           </Link>
           <button
+            ref={toggle}
             type="button"
             className="ams-public-menu-button"
             aria-expanded={open}
@@ -59,6 +79,7 @@ export function AmsPublicHeader() {
       </div>
 
       <div
+        ref={panel}
         id={menuId}
         className={`ams-public-mobile-nav${open ? " is-open" : ""}`}
         hidden={!open}
@@ -69,6 +90,7 @@ export function AmsPublicHeader() {
               {item.label}
             </Link>
           ))}
+          <Link href="/privacy" onClick={() => setOpen(false)}>Privacy and trust</Link>
           <Link href="/roadmap" onClick={() => setOpen(false)}>
             Roadmap
           </Link>

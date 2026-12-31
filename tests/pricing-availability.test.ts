@@ -21,3 +21,11 @@ test("standalone checkout stays closed and pricing does not invent purchasable o
   assert.ok(!page.includes("Use a Live AMS marketing agent from $12 per completed standalone run"))
   assert.ok(page.includes("Get in touch"))
 })
+
+test("standalone rates are reference only and top-ups have their own gate", () => {
+  assert.match(page, /Reference: standalone agent rates and credit top-ups/)
+  assert.match(page, /standalone checkout is not currently available/)
+  assert.match(page, /Subscription access uses shared credits/)
+  assert.match(page, /NEXT_PUBLIC_AMS_CREDIT_TOPUP_CHECKOUT_ENABLED/)
+  assert.match(page, /no payment is accepted until verification is complete/i)
+})

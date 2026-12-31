@@ -1,11 +1,14 @@
+"use client"
+
 import Image from "next/image"
 import Link from "next/link"
 
 import { AmsPublicFooter } from "@/components/ams-public-footer"
 import { AmsPublicHeader } from "@/components/ams-public-header"
-import { SUBSCRIPTION_INCLUDED_AGENTS } from "@/lib/subscription-agent-catalog"
+import { useState } from "react"
 
-import { getAgent } from "./agentCatalog"
+import { agents, statusMeta, type AgentStatus } from "./agentCatalog"
+import { selectCatalogAgents } from "./catalog-view"
 
 const liveCopy: Record<string, string> = {
   "content-agent": "Turn a short brief into marketing copy, product descriptions, emails, and social posts you can review.",
@@ -18,12 +21,22 @@ const liveCopy: Record<string, string> = {
 }
 
 export default function AgentsPage() {
-  const liveAgents = SUBSCRIPTION_INCLUDED_AGENTS.map((item) => getAgent(item.slug)).filter(Boolean)
+  const [category, setCategory] = useState("All")
+  const [status, setStatus] = useState<AgentStatus | "All">("All")
+  const [showRoadmap, setShowRoadmap] = useState(false)
+  const results = selectCatalogAgents(category, status, showRoadmap)
+  const plansOpen = process.env.NEXT_PUBLIC_AMS_SUBSCRIPTION_CHECKOUT_ENABLED?.trim().toLowerCase() === "true"
+  const categories = Array.from(new Set(agents.map((agent) => agent.category)))
+  const reset = () => {
+    setCategory("All")
+    setStatus("All")
+    setShowRoadmap(false)
+  }
 
   return (
     <>
       <AmsPublicHeader />
-      <main id="main-content" className="ams-public-page min-h-screen px-5 py-12 sm:px-8 lg:py-20">
+      <main id="main-content" tabIndex={-1} className="ams-public-page min-h-screen px-5 py-12 sm:px-8 lg:py-20">
         <div className="mx-auto max-w-6xl space-y-12">
           <header className="max-w-3xl space-y-4">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">Included tools</p>
@@ -51,19 +64,45 @@ export default function AgentsPage() {
             />
           </div>
 
-          <section className="grid gap-5 md:grid-cols-2" id="catalog">
-            {liveAgents.map((agent) =>
-              agent ? (
+          <section className="space-y-5" id="catalog" aria-labelledby="catalog-title">
+            <h2 className="text-3xl font-bold" id="catalog-title">One catalog. Clear availability.</h2>
+            <p>{plansOpen ? "Explore monthly plans for Live tools." : "New subscription checkout is paused. Existing subscribers retain access."} Check the separate audit page for current availability.</p>
+            <div className="flex flex-wrap items-end gap-4">
+              <label className="grid gap-2">Filter by category
+                <select className="min-h-11 rounded-lg border bg-background px-3" value={category} onChange={event => setCategory(event.target.value)}>
+                  {["All", ...categories].map(item => <option key={item}>{item}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-2">Filter by availability
+                <select className="min-h-11 rounded-lg border bg-background px-3" value={status} onChange={event => setStatus(event.target.value as AgentStatus | "All")}>
+                  <option value="All">{showRoadmap ? "All statuses" : "Live by default"}</option>
+                  {Object.entries(statusMeta).map(([key, meta]) => <option key={key} value={key}>{meta.label}</option>)}
+                </select>
+              </label>
+              <button type="button" className="min-h-11 rounded-full border px-4" aria-pressed={showRoadmap} onClick={() => {
+                setShowRoadmap(!showRoadmap)
+                setStatus("All")
+                setCategory("All")
+              }}>
+                {showRoadmap ? "Show Live only" : `Show full ${agents.length}-agent roadmap`}
+              </button>
+              <button type="button" className="min-h-11 px-2 underline" onClick={reset}>Reset filters</button>
+            </div>
+            <p role="status">{results.length ? `${results.length} of ${agents.length} tools` : "No matching tools. Reset filters to see Live agents."}</p>
+            <div className="grid gap-5 md:grid-cols-2">
+              {results.map(agent => (
                 <article className="rounded-3xl border border-border/70 bg-card p-6" key={agent.slug}>
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Live</p>
-                  <h2 className="mt-2 text-2xl font-bold">{agent.name}</h2>
-                  <p className="mt-3 leading-7 text-muted-foreground">{liveCopy[agent.slug] ?? agent.capabilities.join(", ")}</p>
-                  <Link className="mt-5 inline-flex font-semibold underline underline-offset-4" href={`/agents/${agent.slug}`}>
-                    View details
+                  {agent.image && <Image src={agent.image.src} alt={agent.image.alt} width={96} height={96} className="mb-4 rounded-xl" />}
+                  <p className="text-xs font-semibold uppercase tracking-wider text-primary">{statusMeta[agent.status].label} · {agent.category}</p>
+                  <h3 className="mt-2 text-2xl font-bold">{agent.name}</h3>
+                  <p className="mt-3 leading-7 text-muted-foreground">{liveCopy[agent.slug] ?? agent.description}</p>
+                  {agent.status !== "live" && <p className="mt-3">{agent.statusReason}</p>}
+                  <Link className="mt-5 inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href={`/agents/${agent.slug}`}>
+                    View details<span className="sr-only"> for {agent.name}</span>
                   </Link>
                 </article>
-              ) : null,
-            )}
+              ))}
+            </div>
           </section>
 
           <p className="text-sm leading-6 text-muted-foreground">

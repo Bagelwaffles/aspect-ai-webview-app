@@ -102,3 +102,40 @@ test("unfinished agents never receive a fabricated standalone checkout", () => {
     assert.equal(offer.price.includes("$"), false, `${agent.slug} must not invent a sale price`)
   }
 })
+
+test("refund page does not claim a complete published billing policy exists", () => {
+  const refundPage = readFileSync(join(process.cwd(), "app/refund/page.tsx"), "utf8")
+  const termsPage = readFileSync(join(process.cwd(), "app/terms/page.tsx"), "utf8")
+
+  assert.match(refundPage, /complete customer-facing refund policy is still being finalized/i)
+  assert.match(refundPage, /\/terms#refunds/)
+  assert.match(refundPage, /\/contact/)
+  assert.doesNotMatch(refundPage, /governed by the published AMS billing policy/i)
+  assert.match(termsPage, /id="refunds"/)
+})
+
+
+test("Agent Store lifecycle headings do not imply checkout is open", () => {
+  const page = readFileSync(join(process.cwd(), "app/agents/page.tsx"), "utf8")
+  assert.match(page, /New subscription checkout is paused/)
+  assert.match(page, /One catalog\. Clear availability\./)
+  assert.doesNotMatch(page, /Buy the verified layer|ready for reactivation/)
+  assert.match(page, /NEXT_PUBLIC_AMS_SUBSCRIPTION_CHECKOUT_ENABLED/)
+})
+
+test("all seven agents keep their access links while new subscriptions are paused", () => {
+  for (const item of SUBSCRIPTION_INCLUDED_AGENTS) {
+    const agent = agents.find(candidate => candidate.slug === item.slug)
+    assert.ok(agent)
+    const paused = getAgentSalesOffer(agent, false, true)
+    assert.equal(paused.primaryHref, "/contact")
+    assert.equal(paused.secondaryHref, item.href)
+    assert.equal(paused.price, getAgentSalesOffer(agent, true).price)
+    assert.match(paused.detail, /no new subscription payment can start/i)
+    assert.doesNotMatch(paused.primaryLabel, /buy|choose|checkout/i)
+  }
+  const audit = agents.find(agent => agent.slug === "marketing-audit-agent")
+  assert.ok(audit)
+  assert.match(getAgentSalesOffer(audit, true, false).detail, /checkout is paused and no payment is accepted/i)
+  assert.equal(getAgentSalesOffer(audit, false, true).primaryHref, "/quick-marketing-audit")
+})

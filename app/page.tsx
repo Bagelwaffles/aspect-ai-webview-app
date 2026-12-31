@@ -1,3 +1,5 @@
+import { isSubscriptionCheckoutEnabled } from "@/lib/content-agent-launch"
+import { isQuickAuditRuntimeLaunchEnabled } from "@/lib/server/quick-audit-runtime"
 import Link from "next/link"
 
 import { AmsPublicFooter } from "@/components/ams-public-footer"
@@ -51,7 +53,7 @@ const steps = [
   },
 ]
 
-const faqs = [
+const faqs = (auditReady: boolean, plansReady: boolean) => [
   {
     q: "What does the $49 marketing audit include?",
     a: `${QUICK_MARKETING_AUDIT.deliverables.join(". ")}.`,
@@ -62,11 +64,11 @@ const faqs = [
   },
   {
     q: "Can I pay on the website today?",
-    a: "Online checkout is not open yet. Use the contact form or email to book the audit or ask a question. No payment is taken on this site while checkout stays closed.",
+    a: auditReady || plansReady ? "Check the pricing page for current availability by offer." : "Online checkout is not open yet. Use the contact form or email to book the audit or ask a question. No payment is taken on this site while checkout stays closed.",
   },
   {
     q: "What are the monthly plans?",
-    a: "Starter is $29/month, Growth is $79/month, and Pro is $149/month. Those plans are listed so you can compare them. New paid signup is not open yet.",
+    a: plansReady ? "Compare Starter, Growth and Pro on the pricing page." : "Starter is $29/month, Growth is $79/month, and Pro is $149/month. Those plans are listed so you can compare them. New paid signup is not open yet.",
   },
   {
     q: "Where is AMS based?",
@@ -74,11 +76,21 @@ const faqs = [
   },
 ]
 
-export default function HomePage() {
+export const dynamic = "force-dynamic"
+
+const featured = [
+  { href: "/agents/content-agent", name: "Content", copy: "Draft posts and product descriptions from a short brief." },
+  { href: "/agents/lead-magnet-agent", name: "Lead Magnet", copy: "Plan a free resource that attracts prospective customers." },
+  { href: "/agents/nurture-agent", name: "Nurture", copy: "Turn early interest into a follow-up plan." },
+]
+
+export default async function HomePage() {
+  const auditReady = await isQuickAuditRuntimeLaunchEnabled()
+  const plansReady = isSubscriptionCheckoutEnabled()
   return (
     <div className={styles.site}>
       <AmsPublicHeader />
-      <main id="main-content">
+      <main id="main-content" tabIndex={-1}>
         <section className={`${styles.wrap} ${styles.hero}`} id="top">
           <div>
             <p className={styles.kicker}>Small-business marketing, made clear</p>
@@ -145,7 +157,8 @@ export default function HomePage() {
           <p className={styles.kicker}>Pricing</p>
           <h2 id="pricing-title">Start with the audit. Compare monthly plans when you are ready.</h2>
           <p className={styles.sectionIntro}>
-            Prices below are the published AMS offers. Online checkout is not open yet, so every plan currently starts with a conversation.
+            {plansReady ? "Choose a plan based on your monthly workload." : "New monthly subscriptions are closed. Contact us about plan availability."}
+            {!auditReady && " The $49 Quick Marketing Audit is inquiry-only. No payment is accepted."}
           </p>
           <div className={styles.plans}>
             <article className={styles.card}>
@@ -171,6 +184,22 @@ export default function HomePage() {
             <Link className={styles.primary} href="/pricing">See full pricing</Link>
             <Link className={styles.secondary} href="/quick-marketing-audit">Review the $49 audit</Link>
           </div>
+        </section>
+
+        <section className={`${styles.wrap} ${styles.section}`} aria-labelledby="tools-title">
+          <p className={styles.kicker}>Agent Store</p>
+          <h2 id="tools-title">Explore the tools behind the plans.</h2>
+          <p>Monthly plans include seven production-verified AI agents from $29/month.</p>
+          <div className={styles.grid3}>
+            {featured.map((tool) => (
+              <article key={tool.href} className={styles.card}>
+                <h3>{tool.name}</h3>
+                <p>{tool.copy}</p>
+                <Link href={tool.href}>Explore {tool.name}</Link>
+              </article>
+            ))}
+          </div>
+          <div className={styles.actions}><Link className={styles.secondary} href="/agents">See all agents</Link></div>
         </section>
 
         <section className={`${styles.wrap} ${styles.section} ${styles.about}`} id="about" aria-labelledby="about-title">
@@ -206,7 +235,7 @@ export default function HomePage() {
         <section className={`${styles.wrap} ${styles.section} ${styles.faq}`} aria-labelledby="faq-title">
           <p className={styles.kicker}>FAQ</p>
           <h2 id="faq-title">Questions owners usually ask first.</h2>
-          {faqs.map((item) => (
+          {faqs(auditReady, plansReady).map((item) => (
             <details key={item.q}>
               <summary>{item.q}</summary>
               <p>{item.a}</p>
@@ -222,7 +251,7 @@ export default function HomePage() {
           </p>
           <div className={styles.actions}>
             <Link className={styles.primary} href="/contact">Get in touch</Link>
-            <a className={styles.secondary} href={AMS_AUDIT_MAILTO}>Email to book the audit</a>
+            <a className={styles.secondary} href={AMS_AUDIT_MAILTO}>Email us about the $49 audit</a>
             <a className={styles.secondary} href={AMS_CONTACT_MAILTO}>Email AMS</a>
           </div>
         </section>

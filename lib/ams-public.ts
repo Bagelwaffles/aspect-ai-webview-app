@@ -7,6 +7,7 @@ export const AMS_FOUNDER_LOCATION = "Edmonton, Kentucky"
 
 export const AMS_PUBLIC_NAV = [
   { href: "/quick-marketing-audit", label: "Audit" },
+  { href: "/agents", label: "Agents" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },

@@ -515,7 +515,7 @@
 .ams-skip-link {
   position: absolute;
   left: 12px;
-  top: -40px;
+  top: -100vh;
   z-index: 80;
   padding: 8px 12px;
   background: #c9ff3d;
@@ -526,7 +526,7 @@
   top: 12px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .ams-public-nav,
   .ams-public-header__actions .ams-public-signin,
   .ams-public-header__actions .ams-public-cta {
@@ -546,5 +546,35 @@
   .ams-public-footer__legal,
   .ams-contact-form__grid {
     grid-template-columns: 1fr;
+  }
+}
+
+#main-content, #main-content [id] { scroll-margin-top: 90px; }
+.ams-public-header, .ams-public-footer { color: #f6f8fb; }
+.ams-public-header a, .ams-public-footer a { overflow-wrap: anywhere; }
+.ams-public-footer__brand, .ams-public-footer__legal > * { min-width: 0; }
+.ams-public-footer__nav { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.ams-public-footer__nav > div { display: flex; flex-direction: column; align-items: flex-start; }
+.ams-public-footer__nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 6px;
+}
+.ams-public-footer .ams-public-brand { min-height: 44px; }
+.ams-public-header a, .ams-public-footer a[href^="mailto:"] { display: inline-flex; min-height: 44px; align-items: center; }
+.ams-public-mobile-nav.is-open { max-height: calc(100dvh - 80px); overflow-y: auto; }
+:is(.ams-public-header, .ams-public-footer, #main-content) :focus-visible {
+  outline: 3px solid #63dcff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #061018;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.ams-public-header, .ams-public-footer, #main-content) * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

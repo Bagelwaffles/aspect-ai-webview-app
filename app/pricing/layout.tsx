@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 
 const title = "Pricing | Aspect Marketing Solutions"
 const description =
-  "Compare the $49 Quick Marketing Audit and AMS monthly plans at $29, $79, and $149. Online checkout is not open yet; start by getting in touch."
+  "Compare the $49 Quick Marketing Audit and AMS monthly plans at $29, $79, and $149. Review current checkout availability before purchase."
 const url = "https://www.aspectmarketingsolutions.app/pricing"
 
 export const metadata: Metadata = {

@@ -1,3 +1,5 @@
+import { isSubscriptionCheckoutEnabled } from "@/lib/content-agent-launch"
+import { isQuickAuditRuntimeLaunchEnabled } from "@/lib/server/quick-audit-runtime"
 import type { Metadata } from "next"
 import Link from "next/link"
 
@@ -15,16 +17,20 @@ import {
 export const metadata: Metadata = {
   title: "Contact | Aspect Marketing Solutions",
   description:
-    "Contact Aspect Marketing Solutions to book a $49 marketing audit or ask a question. Founder-led help from Edmonton, Kentucky.",
+    "Contact Aspect Marketing Solutions to book a $49 marketing audit or ask a question. Checkout is currently paused while fulfillment is re-verified.",
 }
 
 const [emailLocal, emailDomain] = AMS_PUBLIC_EMAIL.split("@")
 
-export default function ContactPage() {
+export const dynamic = "force-dynamic"
+
+export default async function ContactPage() {
+  const auditReady = await isQuickAuditRuntimeLaunchEnabled()
+  const plansReady = isSubscriptionCheckoutEnabled()
   return (
     <>
       <AmsPublicHeader />
-      <main id="main-content" className="ams-public-page min-h-screen px-5 py-12 sm:px-8 lg:py-20">
+      <main id="main-content" tabIndex={-1} className="ams-public-page min-h-screen px-5 py-12 sm:px-8 lg:py-20">
         <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="space-y-5">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">Contact</p>
@@ -41,16 +47,20 @@ export default function ContactPage() {
               <p className="text-sm leading-6 text-muted-foreground">
                 Prefer email? Use the address above, or{" "}
                 <a className="underline underline-offset-4" href={AMS_AUDIT_MAILTO}>
-                  write to book the $49 audit
+                  Email us about the $49 audit
                 </a>
                 .
               </p>
             </div>
             <p className="text-sm leading-6 text-muted-foreground">
-              Online checkout is not open yet. Sending this form does not take a payment.
+              {!auditReady && "Checkout is currently paused while fulfillment is re-verified. No payment is accepted until verification is complete. "}Sending this form does not take a payment. Please leave out passwords and payment details.
+            </p>
+            <p>
+              <Link className="underline" href="/pricing">Compare plans</Link>
+              {plansReady ? " or choose a subscription." : " — new subscriptions are paused."}
             </p>
             <Link className="inline-flex text-sm font-semibold underline underline-offset-4" href="/quick-marketing-audit">
-              Review what the $49 audit includes
+              {auditReady ? "Review the $49 Quick Marketing Audit" : "Check audit availability"}
             </Link>
           </div>
           <div className="rounded-3xl border border-border/70 bg-card p-6 sm:p-8">

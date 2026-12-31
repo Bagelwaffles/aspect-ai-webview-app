@@ -267,3 +267,9 @@
     width: 100%;
   }
 }
+
+.site { overflow-wrap: anywhere; }
+.site :is(a, summary) { min-height: 44px; }
+.site summary { cursor: pointer; padding-block: 10px; }
+.site .card a { display: inline-flex; align-items: center; color: var(--lime); text-decoration: underline; }
+.site .hero > *, .site .grid3 > *, .site .plans > * { min-width: 0; }

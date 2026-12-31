@@ -7,7 +7,7 @@ import { ShieldCheck } from "lucide-react"
 
 import { safeRelativeCallbackPath } from "@/app/lib/safe-relative-callback"
 import { CustomerLoginButton } from "@/components/customer-login-button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
 import { authOptions, isCustomerAuthConfigured } from "@/lib/auth"
 import { authOriginState } from "@/lib/auth-origin"
 
@@ -44,15 +44,15 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <>
       <AmsPublicHeader />
-      <main className="ams-public-page ams-public-page flex min-h-screen items-center justify-center bg-background px-6 py-12">
+      <main id="main-content" tabIndex={-1} className="ams-public-page flex min-h-screen items-center justify-center bg-background px-6 py-12">
       <Card className="w-full max-w-md border-border/70 bg-card/90 shadow-2xl">
         <CardHeader>
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/15 text-primary">
             <ShieldCheck className="h-6 w-6" />
           </div>
-          <CardTitle className="text-2xl">Sign in to AMS</CardTitle>
+          <h1 className="text-2xl font-semibold">Sign in to AMS</h1>
           <CardDescription>
-            Customer tools and paid AI routes require a verified account. AMS does not grant access from a checkout return URL alone.
+            Sign in with your Google account to access your AMS tools.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -62,14 +62,14 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100">
               <p className="font-semibold">Google sign-in is disabled on this preview deployment.</p>
               <p className="mt-2 text-amber-100/80">
-                This preview is configured to return OAuth callbacks to the production AMS site, so starting sign-in here would lose the OAuth state cookie.
+                Please use the main AMS website to sign in securely. Your account and access remain unchanged.
               </p>
               {authOrigin.configuredOrigin ? (
                 <a
                   className="mt-3 inline-block font-semibold underline"
                   href={`${authOrigin.configuredOrigin}/login?next=${encodeURIComponent(callbackUrl)}`}
                 >
-                  Continue on the production sign-in page
+                  Continue on the main AMS website
                 </a>
               ) : null}
             </div>

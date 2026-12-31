@@ -1,3 +1,4 @@
+import { CREDIT_TOPUP_PACKS } from "@/lib/credit-topups"
 import { AmsPublicFooter } from "@/components/ams-public-footer"
 import { AmsPublicHeader } from "@/components/ams-public-header"
 import Link from "next/link"
@@ -15,6 +16,69 @@ import {
   SUBSCRIPTION_INCLUDED_AGENT_NAMES,
 } from "@/lib/subscription-agent-catalog"
 import { AMS_PUBLIC_EMAIL, AMS_PUBLIC_EMAIL_HREF } from "@/lib/ams-public"
+
+const LIVE_AGENT_PRICING = [
+  {
+    name: "Content Agent",
+    price: "$12",
+    href: "/content-agent",
+    description: "Create practical marketing copy, product descriptions, email drafts, and social content.",
+  },
+  {
+    name: "Lead Magnet Agent",
+    price: "$15",
+    href: "/lead-magnet-agent",
+    description: "Turn a defined audience problem into a useful lead magnet and conversion asset.",
+  },
+  {
+    name: "Outreach Agent",
+    price: "$15",
+    href: "/outreach-agent",
+    description: "Create one human-reviewed prospect or follow-up message from customer-supplied context.",
+  },
+  {
+    name: "SEO Agent",
+    price: "$15",
+    href: "/seo-agent",
+    description: "Build a practical on-page SEO brief with search intent, metadata, structure, and linking direction.",
+  },
+  {
+    name: "Email Campaign Agent",
+    price: "$15",
+    href: "/email-campaign-agent",
+    description: "Build a human-reviewed 3, 5, or 7-email campaign sequence from your supplied inputs.",
+  },
+  {
+    name: "Nurture Agent",
+    price: "$15",
+    href: "/nurture-agent",
+    description: "Build structured human-reviewed nurture sequences for leads and customers.",
+  },
+  {
+    name: "Product Creator Agent",
+    price: "$15",
+    href: "/product-creator-agent",
+    description: "Turn a product concept into a structured, human-reviewed offer package and launch draft.",
+  },
+] as const
+
+const REQUEST_OFFERS = [
+  {
+    id: "social-content-pack",
+    name: "Social Content Pack",
+    summary: "Content planning and draft support for a defined campaign.",
+  },
+  {
+    id: "website-profile-review",
+    name: "Website / Google Profile Review",
+    summary: "A focused review of your website and public business profile.",
+  },
+  {
+    id: "business-cleanup-plan",
+    name: "Business Cleanup Plan",
+    summary: "A practical cleanup plan for offers, homepage messaging, and priorities.",
+  },
+]
 
 const SAAS_PLANS = [
   {
@@ -44,12 +108,14 @@ export const dynamic = "force-dynamic"
 
 export default async function PricingPage() {
   const subscriptionCheckoutLive = isSubscriptionCheckoutEnabled()
-  const auditCheckoutLive = await isQuickAuditRuntimeLaunchEnabled()
+  const auditCheckoutReady = await isQuickAuditRuntimeLaunchEnabled()
+
+  const topupCheckoutLive = process.env.NEXT_PUBLIC_AMS_CREDIT_TOPUP_CHECKOUT_ENABLED?.trim().toLowerCase() === "true"
 
   return (
     <>
       <AmsPublicHeader />
-      <main id="main-content" className="ams-public-page min-h-screen bg-background px-4 py-8 sm:px-6 lg:py-12">
+      <main id="main-content" tabIndex={-1} className="ams-public-page min-h-screen bg-background px-4 py-8 sm:px-6 lg:py-12">
         <div className="mx-auto max-w-6xl space-y-12">
           <header className="space-y-5">
             <div className="max-w-3xl space-y-4">
@@ -59,7 +125,10 @@ export default async function PricingPage() {
               </h1>
               <p className="text-lg leading-8 text-muted-foreground">
                 The published offers are a one-time $49 marketing audit and monthly plans at $29, $79, and $149.
-                Online checkout is not open yet, so new customers start by getting in touch. Existing customers can still manage billing.
+                {!subscriptionCheckoutLive && "Online checkout is not open yet for new subscriptions. "}Existing customers can still manage billing.
+              </p>
+              <p>
+                <Link className="underline" href="/quick-marketing-audit">{auditCheckoutReady ? "Get the $49 Audit" : "Check audit availability"}</Link>
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -123,12 +192,12 @@ export default async function PricingPage() {
                   <div className="text-3xl font-black">{QUICK_MARKETING_AUDIT.priceLabel}</div>
                   <p className="max-w-3xl leading-7 text-muted-foreground">
                     Delivery target: {QUICK_MARKETING_AUDIT.deliveryWindow}. You receive {QUICK_MARKETING_AUDIT.deliverables.join(", ")}.
-                    {auditCheckoutLive ? " Checkout is available." : " Online checkout is not open yet; book by contacting AMS."}
+                    {auditCheckoutReady ? " Checkout is available." : " Checkout is currently paused while fulfillment is re-verified. No payment is accepted until verification is complete."}
                   </p>
                 </div>
                 <Button asChild size="lg">
-                  <Link href={auditCheckoutLive ? QUICK_MARKETING_AUDIT.landingPath : "/contact"}>
-                    {auditCheckoutLive ? "Buy the $49 Audit" : "Book your $49 marketing audit"}
+                  <Link href={QUICK_MARKETING_AUDIT.landingPath}>
+                    {auditCheckoutReady ? "Buy the $49 Audit" : "Check audit availability"}
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
@@ -136,6 +205,72 @@ export default async function PricingPage() {
             </Card>
           </section>
 
+        <section className="space-y-5">
+          <div className="space-y-2">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">Need something different?</p>
+            <h2 className="text-3xl font-black tracking-tight">Request a scoped service.</h2>
+            <p className="max-w-2xl text-muted-foreground">
+              These requests do not charge you or start work automatically. They let AMS review the scope first.
+            </p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {REQUEST_OFFERS.map((offer) => (
+              <Card key={offer.id}>
+                <CardHeader>
+                  <CardTitle className="text-lg">{offer.name}</CardTitle>
+                  <CardDescription>{offer.summary}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button asChild variant="outline" className="w-full">
+                    <Link href={`/ethical-agent-farm/request?offer=${offer.id}`}>Request this service</Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          <Button asChild variant="ghost">
+            <Link href="/ethical-agent-farm/request?offer=monthly-marketing-support">Request ongoing monthly support</Link>
+          </Button>
+        </section>
+
+        <section className="space-y-4 border-t border-border/70 pt-8">
+          <details className="rounded-xl border bg-card p-5">
+            <summary className="cursor-pointer font-semibold">Reference: standalone agent rates and credit top-ups</summary>
+            <div className="mt-5 space-y-6 text-sm text-muted-foreground">
+              <div className="space-y-3">
+                <p>
+                  Selected Live agents have approved standalone reference rates, but standalone checkout is not currently available. Subscription access uses shared credits.
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
+                  {LIVE_AGENT_PRICING.map((agent) => (
+                    <div key={agent.name} className="rounded-lg border p-4">
+                      <div className="font-semibold text-foreground">{agent.name}</div>
+                      <div className="mt-1 text-xl font-bold text-foreground">{agent.price}</div>
+                      <div>/ completed run</div>
+                      <Link className="mt-3 inline-block text-primary hover:underline" href={agent.href}>View agent</Link>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <p className="font-semibold text-foreground">Subscriber credit top-ups</p>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {CREDIT_TOPUP_PACKS.map((pack) => (
+                    <div key={pack.slug} className="rounded-lg border p-4">
+                      <div>{pack.name}</div>
+                      <div className="mt-1 text-xl font-bold text-foreground">{pack.priceLabel}</div>
+                      <div>One-time purchase · subscribers only</div>
+                    </div>
+                  ))}
+                </div>
+                <p>
+                  Monthly plan credits are used first. {topupCheckoutLive ? "Eligible subscribers can purchase credit top-ups through web billing." : "New credit top-up purchases are paused. No top-up payment is accepted."} Credit purchases are not offered inside the Android app.
+                </p>
+              </div>
+            </div>
+          </details>
+        </section>
           <p className="text-sm leading-6 text-muted-foreground">
             Questions about pricing:{" "}
             <a className="underline underline-offset-4" href={AMS_PUBLIC_EMAIL_HREF}>

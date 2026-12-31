@@ -43,7 +43,7 @@ export function getAgentSalesOffer(
       price: "From $29/month",
       detail: subscriptionCheckoutLive
         ? "Included in every AMS shared-credit subscription plan. One completed generation uses one shared plan credit."
-        : "This tool is included in AMS monthly plans. Online checkout is not open yet, so new customers start by getting in touch.",
+        : "Existing subscribers can use this tool with shared credits. No new subscription payment can start while checkout is closed.",
       primaryLabel: subscriptionCheckoutLive ? "Choose an AMS plan" : "Get in touch",
       primaryHref: subscriptionCheckoutLive ? "/pricing#plans" : "/contact",
       secondaryLabel: "Open this agent",
@@ -59,7 +59,7 @@ export function getAgentSalesOffer(
       price: "$49 one-time",
       detail: auditCheckoutLive
         ? "The existing Quick Marketing Audit offer is available through the AMS checkout and fulfillment path."
-        : "The $49 Quick Marketing Audit is available to book by contacting AMS. Online checkout is not open yet.",
+        : "Ask AMS about the $49 Quick Marketing Audit. Checkout is paused and no payment is accepted.",
       primaryLabel: auditCheckoutLive ? "Buy the $49 audit" : "Book your $49 marketing audit",
       primaryHref: auditCheckoutLive ? "/quick-marketing-audit" : "/contact",
       secondaryLabel: "See all pricing",

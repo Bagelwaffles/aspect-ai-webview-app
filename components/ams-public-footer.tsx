@@ -8,7 +8,7 @@ export function AmsPublicFooter() {
       <div className="ams-public-footer__inner">
         <div className="ams-public-footer__brand">
           <Link href="/" className="ams-public-brand" aria-label="Aspect Marketing Solutions home">
-            <span className="ams-public-brand__mark">A</span>
+            <span aria-hidden="true" className="ams-public-brand__mark">A</span>
             <span className="ams-public-brand__name">
               Aspect <strong>Marketing Solutions</strong>
             </span>

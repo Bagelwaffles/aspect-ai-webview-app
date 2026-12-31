@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const offer = getAgentSalesOffer(agent, subscriptionCheckoutLive, auditCheckoutLive)
   return {
     title: `${agent.name} | Aspect Marketing Solutions`,
-    description: `${agent.description} ${offer.price}. ${offer.detail} Review current availability before purchase.`,
+    description: `${agent.description} ${offer.price}. ${offer.detail} Review current availability and verified capabilities.`,
   }
 }
 
@@ -111,7 +111,7 @@ export default async function AgentSalesPage({ params }: { params: Promise<{ slu
   return (
     <>
       <AmsPublicHeader />
-      <main className="ams-public-page ams-public-page min-h-screen bg-background text-foreground">
+      <main id="main-content" tabIndex={-1} className="ams-public-page min-h-screen bg-background text-foreground">
       
 
       <section className="border-b border-border/70 px-5 py-14 sm:px-8 lg:py-20">
@@ -291,10 +291,10 @@ export default async function AgentSalesPage({ params }: { params: Promise<{ slu
           <Card>
             <CardHeader>
               <CardDescription>How to start</CardDescription>
-              <CardTitle>Talk with AMS first</CardTitle>
+              <CardTitle>{checkoutAvailable ? "Review the next step" : "Talk with AMS first"}</CardTitle>
             </CardHeader>
             <CardContent className="text-sm leading-6 text-muted-foreground">
-              Online checkout is not open yet. Review the offer, then get in touch if you want help putting it to work.
+              {checkoutAvailable ? steps[0][2] : "Online checkout is not open yet. Contact AMS to discuss availability. No payment is accepted here."}
             </CardContent>
           </Card>
         </div>
@@ -340,7 +340,7 @@ export default async function AgentSalesPage({ params }: { params: Promise<{ slu
       <section className="border-t border-border/70 bg-primary/5 px-5 py-14 sm:px-8 lg:py-20">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div className="max-w-3xl space-y-2">
-            <h2 className="text-3xl font-black tracking-tight sm:text-4xl">{offer.mode === "roadmap" ? "Buy what is ready today." : `Ready for ${agent.name}?`}</h2>
+            <h2 className="text-3xl font-black tracking-tight sm:text-4xl">{offer.mode === "roadmap" ? "Explore current availability." : `Ready for ${agent.name}?`}</h2>
             <p className="leading-7 text-muted-foreground">{offer.detail}</p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">

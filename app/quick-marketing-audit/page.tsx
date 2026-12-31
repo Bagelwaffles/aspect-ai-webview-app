@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic"
 export const metadata = {
   title: "AMS Quick Marketing Audit | Aspect Marketing Solutions",
   description:
-    "Book the $49 Quick Marketing Audit: five marketing problems, five specific fixes, stronger messaging, and a practical 7-day plan.",
+    "Review the $49 Quick Marketing Audit and its 7-day plan. Checkout is currently paused while fulfillment is re-verified.",
 }
 
 const idealFor = [
@@ -30,7 +30,7 @@ export default async function QuickMarketingAuditPage() {
   return (
     <>
       <AmsPublicHeader />
-      <main id="main-content" className="ams-public-page min-h-screen bg-background px-4 py-10 sm:px-6 lg:py-16">
+      <main id="main-content" tabIndex={-1} className="ams-public-page min-h-screen bg-background px-4 py-10 sm:px-6 lg:py-16">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
           <section className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
             <div className="space-y-6">
@@ -64,7 +64,7 @@ export default async function QuickMarketingAuditPage() {
                   </Button>
                 )}
                 <Button asChild size="lg" variant="outline">
-                  <a href={AMS_AUDIT_MAILTO}>Email AMS</a>
+                  <a href={AMS_AUDIT_MAILTO}>Email us about the $49 audit</a>
                 </Button>
               </div>
 
@@ -87,7 +87,7 @@ export default async function QuickMarketingAuditPage() {
               </CardHeader>
               <CardContent className="space-y-5">
                 <div>
-                  <p className="mb-3 text-sm font-medium">You receive:</p>
+                  <p className="mb-3 text-sm font-medium">{checkoutReady ? "You receive" : "Intended deliverables when available"}</p>
                   <ul className="space-y-3">
                     {QUICK_MARKETING_AUDIT.deliverables.map((item) => (
                       <li className="flex gap-3 text-sm text-muted-foreground" key={item}>
@@ -106,7 +106,7 @@ export default async function QuickMarketingAuditPage() {
                   <div className="rounded-lg border border-border/70 bg-muted/20 p-4">
                     <p className="font-medium">Book by getting in touch.</p>
                     <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                      Online checkout is not open yet. Send a message or email{" "}
+                      Checkout is currently paused while fulfillment is re-verified. No payment is accepted until verification is complete. Send a message or email{" "}
                       <a className="underline underline-offset-4" href={AMS_PUBLIC_EMAIL_HREF}>
                         {AMS_PUBLIC_EMAIL}
                       </a>{" "}
@@ -143,7 +143,7 @@ export default async function QuickMarketingAuditPage() {
                   <li><strong className="text-foreground">1. Get in touch.</strong> Tell AMS about the business and the marketing problem you want reviewed.</li>
                   <li><strong className="text-foreground">2. Review.</strong> AMS looks at positioning, offer, website or social presence, and the challenge you identified.</li>
                   <li><strong className="text-foreground">3. Build.</strong> Findings become specific fixes, stronger copy, and a 7-day action plan.</li>
-                  <li><strong className="text-foreground">4. Deliver.</strong> The completed audit is delivered within 48 hours after the work begins.</li>
+                  <li><strong className="text-foreground">4. Deliver.</strong> Once work begins, delivery is targeted within 48 hours.</li>
                 </ol>
               </CardContent>
             </Card>
