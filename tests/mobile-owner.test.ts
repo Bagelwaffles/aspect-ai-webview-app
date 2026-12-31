@@ -1,12 +1,14 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { createHash } from "node:crypto"
+import { createHash, generateKeyPairSync, sign } from "node:crypto"
 import { generateKeyPair, SignJWT } from "jose"
 import { mobileOwner, mobilePrincipal, lifetime, type Vault } from "../lib/server/mobile-owner"
 import { mobileBrief, mobileCatalog } from "../lib/server/mobile-agents"
 import { agents } from "../app/agents/agentCatalog"
 
+const phone = generateKeyPairSync("ec", { namedCurve: "prime256v1" })
 const config = {
+  device: phone.publicKey.export({format:"der",type:"spki"}).toString("base64"),
   audience: "web", presenter: "android", scope: "test", email: "owner@example.test",
   subject: "customer:google:" + createHash("sha256").update("google\u0000owner").digest("hex"),
 }
@@ -27,11 +29,19 @@ async function fixture() {
       email:config.email, email_verified:true, aud:config.audience, azp:config.presenter, ...extra })
       .setIssuedAt().setProtectedHeader({alg:"RS256"}).sign(privateKey)
   }
-  return { api, nonce, issue, store, ttl, vault }
+  function exchange(n: string, token: string) {
+    const proof = sign("sha256", new TextEncoder().encode("ams-login-v1:" + n + ":" + token), phone.privateKey).toString("base64")
+    return api.exchange(n, token, proof)
+  }
+  return { api: {...api, exchange, raw: api.exchange}, nonce, issue, store, ttl, vault }
 }
 test("mobile sessions bind the verified Google subject and redeem a challenge only once", async () => {
   const { api, nonce, issue, store, ttl, vault } = await fixture()
   const token = await issue()
+  const other = generateKeyPairSync("ec", {namedCurve:"prime256v1"})
+  const proof = sign("sha256", new TextEncoder().encode("ams-login-v1:" + nonce + ":" + token), other.privateKey).toString("base64")
+  assert.equal(await api.raw(nonce,token,proof),null)
+  assert.equal(await api.raw(nonce,token,""),null)
   const results = await Promise.all([api.exchange(nonce,token),api.exchange(nonce,token)])
   assert.equal(results.filter(Boolean).length,1)
   const session = results.find(Boolean)!

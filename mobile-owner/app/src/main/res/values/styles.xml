@@ -1,0 +1,7 @@
+<resources>
+<color name="navy">#081222</color>
+<style name="Owner" parent="android:style/Theme.Material.NoActionBar">
+<item name="android:windowBackground">@color/navy</item>
+<item name="android:colorAccent">#C9FF3D</item>
+<item name="android:fontFamily">sans</item>
+</style></resources>

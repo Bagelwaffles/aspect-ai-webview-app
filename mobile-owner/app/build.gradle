@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' version '8.9.2' }
+android {
+    namespace 'com.aspectmarketingsolutions.commander'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.aspectmarketingsolutions.commander'
+        minSdk 34
+        targetSdk 35
+        versionCode 3
+        versionName "3.0"
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation 'androidx.credentials:credentials:1.5.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+}

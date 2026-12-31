@@ -9,7 +9,7 @@ const reply = (data: unknown, status = 200) => Response.json(data, {
 const unavailable = () => reply({ error: "Mobile sign-in is not enabled on this server." }, 503)
 const input = z.discriminatedUnion("action", [
   z.object({ action: z.literal("challenge") }).strict(),
-  z.object({ action: z.literal("exchange"), nonce: z.string().length(43), idToken: z.string().min(1).max(8192) }).strict(),
+  z.object({ action: z.literal("exchange"), nonce: z.string().length(43), proof: z.string().min(88).max(104), idToken: z.string().min(1).max(8192) }).strict(),
 ])
 export async function POST(request: Request) {
   if (request.headers.has("origin") || request.headers.has("cookie") ||
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     const data = parsed.data
     if (!await service.allowed(data.action)) return reply({error:"Please wait a minute and try again."}, 429)
     if (data.action === "challenge") return reply(await service.challenge())
-    const session = await service.exchange(data.nonce, data.idToken)
+    const session = await service.exchange(data.nonce, data.idToken, data.proof)
     return session ? reply(session) : reply({ error: "Owner verification failed. Check the Google account and Android client registration." }, 401)
   } catch { return unavailable() }
 }

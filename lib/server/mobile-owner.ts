@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto"
+import { createHash, randomBytes, verify, createPublicKey } from "node:crypto"
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose"
 import { Redis } from "@upstash/redis"
 import { configuredOperatorOwnerEmail } from "../operator-owner"
@@ -9,7 +9,7 @@ const digest = (s: string) => createHash("sha256").update(s).digest("hex")
 const random = () => randomBytes(32).toString("base64url")
 const opaque = /^[\w-]{43}$/
 export const lifetime = 900
-export type Config = { audience: string; presenter: string; email: string; subject: string; scope: string }
+export type Config = { device: string; audience: string; presenter: string; email: string; subject: string; scope: string }
 export interface Vault {
   put(key: string, data: string, seconds: number): Promise<void>
   read(key: string): Promise<string | null>
@@ -28,8 +28,13 @@ export function mobileOwner(config: Config, vault: Vault, keys: JWTVerifyGetKey 
       await vault.put(key("nonce", nonce), "pending", 180)
       return { nonce, clientId: config.audience }
     },
-    async exchange(nonce: string, idToken: string) {
+    async exchange(nonce: string, idToken: string, proof: string) {
       if (!opaque.test(nonce) || idToken.length > 8192) return null
+      try {
+        const phone = createPublicKey({key: Buffer.from(config.device, "base64"), format: "der", type: "spki"})
+        if (phone.asymmetricKeyType !== "ec" || phone.asymmetricKeyDetails?.namedCurve !== "prime256v1" ||
+            !verify("sha256", new TextEncoder().encode("ams-login-v1:" + nonce + ":" + idToken), phone, Uint8Array.from(Buffer.from(proof, "base64")))) return null
+      } catch { return null }
       const challengeKey = key("nonce", nonce)
       if (await vault.read(challengeKey) !== "pending") return null
       const { payload } = await jwtVerify(idToken, keys, {
@@ -62,17 +67,18 @@ export function mobileOwner(config: Config, vault: Vault, keys: JWTVerifyGetKey 
 export function configuredMobile() {
   const e = process.env
   const email = configuredOperatorOwnerEmail()
+  const device = e.AMS_MOBILE_DEVICE_PUBLIC_KEY?.trim()
   const audience = e.GOOGLE_CLIENT_ID?.trim()
   const presenter = e.AMS_MOBILE_ANDROID_CLIENT_ID?.trim()
   const subject = e.AMS_MOBILE_OWNER_SUBJECT?.trim()
   const url = e.AMS_MOBILE_REDIS_REST_URL?.trim()
   const token = e.AMS_MOBILE_REDIS_REST_TOKEN?.trim()
-  if (e.AMS_MOBILE_ENABLED !== "true" || !email || !audience || !presenter ||
+  if (e.AMS_MOBILE_ENABLED !== "true" || !device || !email || !audience || !presenter ||
       !subject || !/^customer:google:[0-9a-f]{64}$/.test(subject) ||
       !url?.startsWith("https://") || !token) return null
   const redis = new Redis({ url, token, retry: false })
   const scope = [e.VERCEL_ENV, e.VERCEL_URL, e.NEXTAUTH_URL].join("|")
-  return mobileOwner({ email, audience, presenter, subject, scope }, {
+  return mobileOwner({ device, email, audience, presenter, subject, scope }, {
     async put(key, data, seconds) {
       const result = await redis.set(key, data, { ex: seconds, nx: true })
       if (result !== "OK") throw new Error("Session store unavailable")
