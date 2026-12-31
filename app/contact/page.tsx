@@ -18,6 +18,8 @@ export const metadata: Metadata = {
     "Contact Aspect Marketing Solutions to book a $49 marketing audit or ask a question. Founder-led help from Edmonton, Kentucky.",
 }
 
+const [emailLocal, emailDomain] = AMS_PUBLIC_EMAIL.split("@")
+
 export default function ContactPage() {
   return (
     <>
@@ -32,8 +34,9 @@ export default function ContactPage() {
             </p>
             <div className="space-y-3 rounded-2xl border border-border/70 bg-card p-6">
               <p className="text-sm uppercase tracking-[0.16em] text-muted-foreground">Email</p>
-              <a className="text-xl font-semibold text-foreground underline underline-offset-4" href={AMS_PUBLIC_EMAIL_HREF}>
-                {AMS_PUBLIC_EMAIL}
+              <a className="block max-w-full text-xl font-semibold text-foreground underline underline-offset-4" href={AMS_PUBLIC_EMAIL_HREF}>
+                {emailLocal}@<wbr />
+                {emailDomain}
               </a>
               <p className="text-sm leading-6 text-muted-foreground">
                 Prefer email? Use the address above, or{" "}

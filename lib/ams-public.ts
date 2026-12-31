@@ -1,4 +1,4 @@
-export const AMS_PUBLIC_EMAIL = "kimberleyaversbiz@gmail.com"
+export const AMS_PUBLIC_EMAIL = "kimberley@aspectmarketingsolutions.app"
 export const AMS_PUBLIC_EMAIL_HREF = `mailto:${AMS_PUBLIC_EMAIL}`
 export const AMS_AUDIT_MAILTO = `mailto:${AMS_PUBLIC_EMAIL}?subject=${encodeURIComponent("Book my $49 marketing audit")}`
 export const AMS_CONTACT_MAILTO = `mailto:${AMS_PUBLIC_EMAIL}?subject=${encodeURIComponent("AMS inquiry")}`

@@ -171,6 +171,11 @@
 
 
 /* AMS public-site design system — scoped so operator/dashboard tooling is unaffected. */
+.ams-public-page a[href^="mailto:"],
+.ams-public-footer a[href^="mailto:"] {
+  overflow-wrap: break-word;
+}
+
 .ams-public-page {
   --ams-public-bg: #060a12;
   --ams-public-surface: rgba(14, 21, 34, 0.82);

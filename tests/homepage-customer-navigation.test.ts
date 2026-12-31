@@ -29,4 +29,7 @@ test("homepage leads with a customer call to action instead of paused checkout b
 test("homepage and footer publish the owner contact email", () => {
   assert.match(homepage, /AMS_PUBLIC_EMAIL/)
   assert.match(footer, /AMS_PUBLIC_EMAIL/)
+  const contact = fs.readFileSync(path.join(process.cwd(), "lib/ams-public.ts"), "utf8")
+  assert.match(contact, /kimberley@aspectmarketingsolutions\.app/)
+  assert.doesNotMatch(contact, /kimberleyaversbiz@gmail\.com/)
 })
