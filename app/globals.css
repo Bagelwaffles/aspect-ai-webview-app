@@ -421,6 +421,7 @@
 }
 
 .ams-public-mobile-nav .ams-public-cta {
+  color: #061018;
   justify-content: center;
   margin-top: 8px;
 }
@@ -578,3 +579,17 @@
     scroll-behavior: auto !important;
   }
 }
+
+.ams-public-page [data-slot="button"] {
+  height: auto;
+  white-space: normal;
+  text-align: center;
+  padding-block: .65rem;
+  max-width: 100%;
+}
+.ams-public-page :where(.grid > *, .flex > *) { min-width: 0; }
+.ams-public-page :where(p, li, h1, h2, h3) { overflow-wrap: anywhere; }
+.ams-public-page :where(h1, h2, h3) { text-wrap: balance; }
+.ams-public-page :where(input, textarea, select) { font-size: 1rem; }
+.ams-public-page > main { background: transparent; }
+.ams-public-mobile-nav a:focus-visible { outline-offset: -3px; }

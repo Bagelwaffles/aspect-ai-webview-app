@@ -74,3 +74,13 @@ test("category and availability compose without exposing unavailable agents in t
     assert.deepEqual(selectCatalogAgents(category, "All", true), agents.filter((agent) => agent.category === category))
   }
 })
+
+test("skip navigation reaches one focusable main landmark on shared public pages", () => {
+  const layout = fs.readFileSync("app/layout.tsx", "utf8")
+  assert.match(layout, /href="#main-content"/)
+  for (const route of ["", "agents/", "agents/[slug]/", "contact/", "login/", "pricing/", "privacy/", "delete-account/", "ethical-agent-farm/", "quick-marketing-audit/"]) {
+    const page = fs.readFileSync(`app/${route}page.tsx`, "utf8")
+    assert.equal(page.match(/id="main-content"/g)?.length, 1, route)
+    assert.match(page, /<main id="main-content" tabIndex=\{-1\}/, route)
+  }
+})

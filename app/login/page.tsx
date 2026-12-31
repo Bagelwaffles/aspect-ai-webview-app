@@ -69,13 +69,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                   className="mt-3 inline-block font-semibold underline"
                   href={`${authOrigin.configuredOrigin}/login?next=${encodeURIComponent(callbackUrl)}`}
                 >
-                  Continue on the main AMS website
+                  Continue on the production sign-in page
                 </a>
               ) : null}
             </div>
           ) : (
             <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">
-              Customer sign-in is not available on this deployment yet. Please try again later or contact AMS.
+              Sign-in is temporarily unavailable. Please try again later or contact AMS.
             </div>
           )}
           {params.error && (

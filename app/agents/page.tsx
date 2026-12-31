@@ -7,7 +7,8 @@ import { AmsPublicFooter } from "@/components/ams-public-footer"
 import { AmsPublicHeader } from "@/components/ams-public-header"
 import { useState } from "react"
 
-import { agents, statusMeta, type AgentStatus } from "./agentCatalog"
+import { getAgentSalesOffer } from "./agentSales"
+import { agents, agentStatusCounts, statusMeta, type AgentStatus } from "./agentCatalog"
 import { selectCatalogAgents } from "./catalog-view"
 
 const liveCopy: Record<string, string> = {
@@ -76,7 +77,7 @@ export default function AgentsPage() {
               <label className="grid gap-2">Filter by availability
                 <select className="min-h-11 rounded-lg border bg-background px-3" value={status} onChange={event => setStatus(event.target.value as AgentStatus | "All")}>
                   <option value="All">{showRoadmap ? "All statuses" : "Live by default"}</option>
-                  {Object.entries(statusMeta).map(([key, meta]) => <option key={key} value={key}>{meta.label}</option>)}
+                  {Object.entries(statusMeta).map(([key, meta]) => <option key={key} value={key}>{meta.label} ({agentStatusCounts[key as AgentStatus]})</option>)}
                 </select>
               </label>
               <button type="button" className="min-h-11 rounded-full border px-4" aria-pressed={showRoadmap} onClick={() => {
@@ -90,18 +91,35 @@ export default function AgentsPage() {
             </div>
             <p role="status">{results.length ? `${results.length} of ${agents.length} tools` : "No matching tools. Reset filters to see Live agents."}</p>
             <div className="grid gap-5 md:grid-cols-2">
-              {results.map(agent => (
-                <article className="rounded-3xl border border-border/70 bg-card p-6" key={agent.slug}>
-                  {agent.image && <Image src={agent.image.src} alt={agent.image.alt} width={96} height={96} className="mb-4 rounded-xl" />}
-                  <p className="text-xs font-semibold uppercase tracking-wider text-primary">{statusMeta[agent.status].label} · {agent.category}</p>
-                  <h3 className="mt-2 text-2xl font-bold">{agent.name}</h3>
-                  <p className="mt-3 leading-7 text-muted-foreground">{liveCopy[agent.slug] ?? agent.description}</p>
-                  {agent.status !== "live" && <p className="mt-3">{agent.statusReason}</p>}
-                  <Link className="mt-5 inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href={`/agents/${agent.slug}`}>
-                    View details<span className="sr-only"> for {agent.name}</span>
-                  </Link>
-                </article>
-              ))}
+              {results.map(agent => {
+                const offer = getAgentSalesOffer(agent, plansOpen)
+                return (
+                  <article className="rounded-3xl border border-border/70 bg-card p-6" key={agent.slug}>
+                    {agent.internal && <p>Internal only</p>}
+                    {agent.image && <Image src={agent.image.src} alt={agent.image.alt} width={96} height={96} className="mb-4 rounded-xl" />}
+                    <p className="text-xs font-semibold uppercase tracking-wider text-primary">{statusMeta[agent.status].label} · {agent.category}</p>
+                    <h3 className="mt-2 text-2xl font-bold">{agent.name}</h3>
+                    <p className="mt-3 leading-7 text-muted-foreground">{liveCopy[agent.slug] ?? agent.description}</p>
+                    <p className="mt-3 font-semibold">{offer.price}</p>
+                    <details className="mt-2">
+                      <summary className="min-h-11 cursor-pointer py-3">Capabilities and availability</summary>
+                      <ul className="list-disc space-y-1 pl-5">
+                        {agent.capabilities.map(item => <li key={item}>{item}</li>)}
+                      </ul>
+                      <p className="mt-3">{agent.statusReason}</p>
+                      <p className="mt-3">{offer.mode === "one-time" ? "Check the audit page for current availability." : offer.detail}</p>
+                    </details>
+                    {offer.mode !== "roadmap" && (
+                      <Link className="mr-5 inline-flex min-h-11 items-center underline" href={offer.mode === "one-time" ? "/quick-marketing-audit" : offer.primaryHref}>
+                        {offer.mode === "one-time" ? "Check audit availability" : offer.primaryLabel}
+                      </Link>
+                    )}
+                    <Link className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href={`/agents/${agent.slug}`}>
+                      View details<span className="sr-only"> for {agent.name}</span>
+                    </Link>
+                  </article>
+                )
+              })}
             </div>
           </section>
 
