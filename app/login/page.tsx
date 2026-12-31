@@ -75,15 +75,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             </div>
           ) : (
             <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">
-              Customer sign-in is not configured yet. Google OAuth credentials and a NextAuth secret must be added to the staging environment before this page is enabled.
+              Customer sign-in is not available on this deployment yet. Please try again later or contact AMS.
             </div>
           )}
           {params.error && (
             <p className="text-sm text-destructive">Sign-in failed. No access was granted.</p>
           )}
-          <p className="text-xs text-muted-foreground">
-            Required staging variables: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, NEXTAUTH_SECRET, and NEXTAUTH_URL.
-          </p>
         </CardContent>
       </Card>
     </main>

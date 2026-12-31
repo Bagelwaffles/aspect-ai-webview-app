@@ -1,5 +1,6 @@
 import { AmsPublicHeader } from "@/components/ams-public-header"
 import { AmsPublicFooter } from "@/components/ams-public-footer"
+import { AMS_PUBLIC_EMAIL } from "@/lib/ams-public"
 import Link from "next/link"
 import { ArrowLeft, CheckCircle2, ShieldCheck } from "lucide-react"
 
@@ -42,7 +43,7 @@ export default function DeleteAccountPage() {
           <CardContent className="space-y-5 text-sm text-muted-foreground sm:text-base">
             <ol className="list-decimal space-y-3 pl-5 leading-relaxed">
               <li>
-                Email <a className="text-primary underline underline-offset-4" href="mailto:kimberleyaversbiz@gmail.com?subject=Delete%20my%20AMS%20account">kimberleyaversbiz@gmail.com</a> with the subject line <strong className="text-foreground">Delete my AMS account</strong>.
+                Email <a className="text-primary underline underline-offset-4" href={`mailto:${AMS_PUBLIC_EMAIL}?subject=Delete%20my%20AMS%20account`}>{AMS_PUBLIC_EMAIL}</a> with the subject line <strong className="text-foreground">Delete my AMS account</strong>.
               </li>
               <li>Include the email address used for your AMS account and, if applicable, the workspace, subscription, or service that helps us identify the correct account.</li>
               <li>AMS may verify the request before deletion to protect users from unauthorized account-removal requests.</li>
@@ -76,7 +77,7 @@ export default function DeleteAccountPage() {
 
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button asChild className="w-full sm:w-auto">
-                <a href="mailto:kimberleyaversbiz@gmail.com?subject=Delete%20my%20AMS%20account">Request account deletion</a>
+                <a href={`mailto:${AMS_PUBLIC_EMAIL}?subject=Delete%20my%20AMS%20account`}>Request account deletion</a>
               </Button>
               <Button asChild variant="outline" className="w-full sm:w-auto">
                 <Link href="/privacy">Review privacy policy</Link>

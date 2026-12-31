@@ -23,11 +23,11 @@ test("unverified shared video is hidden while every agent keeps its verified sal
   }
 })
 
-test("missing video shows an accessible fallback instead of an unverified iframe", () => {
+test("missing video shows a tasteful fallback instead of an unverified iframe", () => {
   const salesPageSource = readFileSync(join(process.cwd(), "app/agents/[slug]/page.tsx"), "utf8")
   assert.match(salesPageSource, /offer\.videoEmbedUrl\s*\?/)
-  assert.match(salesPageSource, /Video preview currently unavailable/)
-  assert.match(salesPageSource, /role="status"/)
+  assert.match(salesPageSource, /What this tool helps you do/)
+  assert.doesNotMatch(salesPageSource, /Video preview currently unavailable/)
   assert.doesNotMatch(salesPageSource, /watch the sales video/)
 })
 
@@ -73,19 +73,21 @@ test("Marketing Audit preserves the existing $49 one-time purchase route", () =>
   assert.equal(offer.primaryHref, "/quick-marketing-audit")
 })
 
-test("new paid offers are visibly paused by default until both checkout gates are explicitly enabled", () => {
+test("new paid offers stay closed by default and send visitors to contact until checkout gates open", () => {
   const subscriptionAgent = agents.find((agent) => agent.slug === "content-agent")
   const auditAgent = agents.find((agent) => agent.slug === "marketing-audit-agent")
   assert.ok(subscriptionAgent)
   assert.ok(auditAgent)
 
   const subscription = getAgentSalesOffer(subscriptionAgent)
-  assert.equal(subscription.label, "Production-verified; checkout paused")
-  assert.equal(subscription.primaryLabel, "View plan availability")
+  assert.equal(subscription.label, "Included in AMS plans")
+  assert.equal(subscription.primaryLabel, "Get in touch")
+  assert.equal(subscription.primaryHref, "/contact")
 
   const audit = getAgentSalesOffer(auditAgent)
-  assert.equal(audit.label, "Checkout paused")
-  assert.equal(audit.primaryLabel, "Review the $49 audit offer")
+  assert.equal(audit.label, "Book by contacting AMS")
+  assert.equal(audit.primaryLabel, "Book your $49 marketing audit")
+  assert.equal(audit.primaryHref, "/contact")
 })
 
 test("unfinished agents never receive a fabricated standalone checkout", () => {
