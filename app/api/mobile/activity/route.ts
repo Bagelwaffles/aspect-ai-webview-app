@@ -1,7 +1,8 @@
+import { cachedActivity, previewActivity } from "@/lib/server/mobile-activity"
 import { createHash } from "node:crypto"
 import { Redis } from "@upstash/redis"
 import { mobilePrincipal } from "@/lib/server/mobile-owner"
-import { authorizedAgent, parseReport, snapshot, specialists } from "@/lib/server/commander-activity"
+import { authorizedAgent, parseReport, specialists } from "@/lib/server/mobile-report"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
@@ -22,10 +23,22 @@ function store() {
 export async function GET(request: Request) {
   if (!await mobilePrincipal(request)) return reply({}, 401)
   try {
+    const e = process.env
+    if (e.AMS_MOBILE_ACTIVITY_SOURCE === "commander-preview") {
+      const url = e.AMS_COMMANDER_PREVIEW_READ_URL?.trim()
+      const token = e.AMS_COMMANDER_PREVIEW_READ_TOKEN?.trim()
+      if (e.VERCEL_ENV !== "preview" || e.AMS_ACTIVITY_ENABLED !== "true" ||
+          !url?.startsWith("https://") || !token) return reply({}, 503)
+      const redis = new Redis({ url, token, retry: false })
+      const keys = ["report", "lock"].flatMap(kind =>
+        specialists.map(id => "ams:commander:activity:v1:preview:" + kind + ":" + id))
+      return reply(previewActivity(await redis.mget<unknown[]>(...keys)))
+    }
+    if (e.AMS_MOBILE_ACTIVITY_SOURCE) return reply({}, 503)
     const db = store()
     if (!db) return reply({}, 503)
     const rows = await db.redis.mget<unknown[]>(...specialists.map(id => db.prefix + id))
-    return reply({ reports: snapshot(rows, Date.now()) })
+    return reply(cachedActivity(rows))
   } catch { return reply({}, 503) }
 }
 

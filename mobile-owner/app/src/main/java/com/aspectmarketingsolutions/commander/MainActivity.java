@@ -27,7 +27,7 @@ import java.net.URL;
 import javax.net.ssl.HttpsURLConnection;
 
 public final class MainActivity extends Activity {
-    static final String BASE="https://www.aspectmarketingsolutions.app";
+    static final String BASE="https://aspect-ai-overlord-git-96958e-kimberleyaversbiz-4131s-projects.vercel.app";
     static final int LIME=0xffc9ff3d, SKY=0xff80eeff, WHITE=0xfff6f8ff, MUTED=0xffb7c8de, INK=0xff081222;
     LinearLayout column;
     ScrollView scroll;
@@ -100,7 +100,7 @@ public final class MainActivity extends Activity {
             .build().authenticate(token,getMainExecutor(),new BiometricPrompt.AuthenticationCallback(){
                 @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result){
                     if(pending!=token || isFinishing() || isDestroyed())return;
-                    pending=null;unlocked=true;if(session.isEmpty()) login("");else home();
+                    pending=null;if(stopped)return;unlocked=true;if(!validSession()) login("");else activityFeed();
                 }
                 @Override public void onAuthenticationError(int err,CharSequence msg){
                     if(pending!=token)return;
@@ -144,6 +144,10 @@ public final class MainActivity extends Activity {
     }
     static final String AUTH="/api/mobile/session", CATALOG="/api/mobile/agents", RUN="/api/content-agent/runs";
     String session="";
+    long expiresAt;
+    boolean validSession(){
+        return !session.isEmpty() && android.os.SystemClock.elapsedRealtime() < expiresAt;
+    }
     int generation;
     boolean picking, stopped;
     AlertDialog confirmation;
@@ -156,7 +160,10 @@ public final class MainActivity extends Activity {
             postDelayed(()->{session="";generation++;lockScreen();}, seconds*1000L);
         }
     }
-    @Override protected void onStart(){super.onStart();stopped=false;}
+    @Override protected void onStart(){super.onStart();stopped=false;
+        if(!session.isEmpty() && !validSession()){
+            generation++;session="";lockScreen();
+        }}
     @Override protected void onStop(){
         stopped=true;
         if(!picking && unlocked){generation++;lockScreen();}
@@ -171,6 +178,9 @@ public final class MainActivity extends Activity {
     }
     void note(String s){label(s,16,MUTED,false,14);}
     void login(String message){
+        timer.removeCallbacksAndMessages(null);
+        generation++;
+        expiresAt=0;
         session="";
         title("Owner sign-in");
         note("Use your AMS Google account to see your agents, credits and recent drafts.");
@@ -178,7 +188,7 @@ public final class MainActivity extends Activity {
         action("Pair this phone",false,this::pairing);
         action("Sign in with Google",true,()->request(AUTH,"POST",json("action","challenge"),null,this::choose));
         action("Lock",false,this::lockScreen);
-        note("Private Android build  •  Sign-in requires mobile access to be enabled on AMS.");
+        note("Private preview  •  Sign-in requires a paired device and an enabled preview server.");
     }
     static JSONObject json(String... pairs){
         JSONObject data=new JSONObject();
@@ -188,7 +198,21 @@ public final class MainActivity extends Activity {
     }
     void choose(JSONObject data){
         String nonce=data.optString("nonce");
+        if(!nonce.matches("[A-Za-z0-9_-]{43}") || data.optString("clientId").isBlank()){
+            login("Invalid sign-in challenge. Check the preview server.");return;
+        }
+        final int attempt=generation;
         try{
+            byte[] spki=phoneKey().getCertificate().getPublicKey().getEncoded();
+            java.security.MessageDigest pairing=java.security.MessageDigest.getInstance("SHA-256");
+            pairing.update(nonce.getBytes(StandardCharsets.UTF_8));
+            byte[] digest=pairing.digest(spki);
+            String local=android.util.Base64.encodeToString(digest,android.util.Base64.URL_SAFE |
+                android.util.Base64.NO_WRAP | android.util.Base64.NO_PADDING);
+            if(!local.equals(data.optString("deviceFingerprint"))){
+                login("This installation is not paired with the preview. Use Pair this phone to check enrollment.");
+                return;
+            }
             GetSignInWithGoogleOption google=new GetSignInWithGoogleOption.Builder(data.getString("clientId"))
                 .setNonce(nonce).build();
             CredentialOption option=new CredentialOption.Builder(google.getType(),google.getRequestData(),
@@ -198,22 +222,27 @@ public final class MainActivity extends Activity {
             getSystemService(CredentialManager.class).getCredential(this,req,chooser,getMainExecutor(),
                 new OutcomeReceiver<GetCredentialResponse,GetCredentialException>(){
                     public void onError(GetCredentialException e){
-                        picking=false;
-                        if(isDestroyed())return;
+                        if(isDestroyed() || isFinishing() || attempt!=generation)return;
+                        picking=false;chooser=null;
                         if(stopped)lockScreen();else login("Sign-in was canceled or unavailable. Check Google services on this phone.");
                     }
                     public void onResult(GetCredentialResponse response){
-                        picking=false;
-                        if(isDestroyed())return;
+                        if(isDestroyed() || isFinishing() || attempt!=generation)return;
+                        picking=false;chooser=null;
                         try{
                             Credential c=response.getCredential();
                             if(!GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType()))throw new IllegalArgumentException();
                             String id=GoogleIdTokenCredential.createFrom(c.getData()).getIdToken();
                             request(AUTH,"POST",json("action","exchange","nonce",nonce,"idToken",id,"proof",proof(nonce,id)),null,r->{
-                                session=r.optString("token");
-                                if(session.isEmpty()){login("Owner verification failed.");return;}
-                                timer.reset(r.optInt("expiresIn",900));
-                                if(stopped)lockScreen();else home();
+                                String issued=r.optString("token");
+                                int seconds=r.optInt("expiresIn",0);
+                                if(!issued.matches("[A-Za-z0-9_-]{43}") || seconds<1 || seconds>900){
+                                    login("Invalid owner session.");return;
+                                }
+                                session=issued;
+                                expiresAt=android.os.SystemClock.elapsedRealtime()+seconds*1000L;
+                                timer.reset(seconds);
+                                if(stopped)lockScreen();else activityFeed();
                             });
                         }catch(Exception e){login("Unable to verify this Google account.");}
                     }
@@ -227,6 +256,7 @@ public final class MainActivity extends Activity {
     }
     void request(String path,String method,JSONObject body,String key,Consumer<JSONObject> done){
         if(!unlocked||isDestroyed())return;
+        if(!path.equals(AUTH) && !validSession()){login("Session expired. Please sign in again.");return;}
         int ticket=++generation;
         String token=session;
         title(key!=null?"Preparing draft…":path.equals(AUTH)?"Verifying access…":"Loading workspace…");
@@ -239,7 +269,8 @@ public final class MainActivity extends Activity {
                 conn=(HttpsURLConnection)new URL(BASE+path).openConnection();
                 conn.setInstanceFollowRedirects(false);
                 conn.setRequestMethod(method);conn.setUseCaches(false);
-                conn.setConnectTimeout(12000);conn.setReadTimeout(95000);
+                conn.setConnectTimeout(12000);conn.setReadTimeout(path.equals(AUTH)?15000:95000);
+                conn.setRequestProperty("Accept","application/json");
                 if(!token.isEmpty())conn.setRequestProperty("X-AMS-Mobile-Session",token);
                 if(key!=null){
                     conn.setRequestProperty("Idempotency-Key",key);
@@ -252,7 +283,7 @@ public final class MainActivity extends Activity {
                     try(OutputStream out=conn.getOutputStream()){out.write(bytes);}
                 }
                 status=conn.getResponseCode();
-                try(InputStream in=status>=400?conn.getErrorStream():conn.getInputStream()){
+                if(isJson(conn))try(InputStream in=status>=400?conn.getErrorStream():conn.getInputStream()){
                     data=new JSONObject(new String(in.readNBytes(2000000),StandardCharsets.UTF_8));
                 }
             }catch(Exception ignored){}finally{if(conn!=null)conn.disconnect();}
@@ -261,9 +292,12 @@ public final class MainActivity extends Activity {
             runOnUiThread(()->{
                 if(ticket!=generation||isDestroyed()||isFinishing()||!unlocked)return;
                 if(code>=200&&code<300&&code!=202&&result!=null){done.accept(result);return;}
-                String error=result==null?"":result.optString("error","");
+                String error=result!=null && result.opt("error") instanceof String ? result.optString("error","") : "";
                 if(method.equals("DELETE")){login("Signed out locally. Server revocation unconfirmed. Sessions expire within 15 minutes.");return;}
-                if(path.equals(AUTH)||code==401){
+                if(isAccessGate(code,result!=null && !result.has("protection") && result.optJSONObject("error")==null)){
+                    login("Preview access blocked before AMS sign-in. Check the protected preview endpoint.");return;
+                }
+                if(path.equals(AUTH)||code==401||code==403){
                     login(error.isEmpty()?(code==401?"Please sign in again.":"Mobile sign-in is unavailable. Check your connection or AMS activation."):error);
                     return;
                 }
@@ -272,11 +306,20 @@ public final class MainActivity extends Activity {
                 if(key!=null)note("Check Recent drafts before starting another run. Retrying here reuses the same request ID.");
                 action("Try again",true,()->request(path,method,body,key,done));
                 action("Recent drafts",false,this::history);
-                action("Agents",false,this::home);
+                action("Specialist activity",false,this::activityFeed);
                 action("Sign out",false,this::signOut);
             });
         }).start();
     }
+    private static boolean isJson(HttpsURLConnection connection){
+        String type=connection.getContentType();
+        return type!=null && "application/json".equalsIgnoreCase(type.split(";",2)[0].trim());
+    }
+
+    private static boolean isAccessGate(int status, boolean json){
+        return (status>=300 && status<400) || (!json && (status==401 || status==403));
+    }
+
     private final android.os.Handler feedHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private int feedVersion;
     private final String[] ids = {"engineering","compliance","revenue","growth","support","finance","creator","merch"};
@@ -292,7 +335,7 @@ public final class MainActivity extends Activity {
     }
 
     private boolean watching(int version) {
-        return version == feedVersion && !stopped && unlocked && !session.isEmpty()
+        return version == feedVersion && !stopped && unlocked && validSession()
             && !isDestroyed() && !isFinishing();
     }
 
@@ -300,8 +343,8 @@ public final class MainActivity extends Activity {
         title("Specialist activity");
         final int version = feedVersion;
         TextView summary = label("Checking reports…", 17, SKY, true, 14);
-        note("Checks every 15 seconds while open. Reports expire after 90 seconds.");
-        action("Back to workspace", false, this::home);
+        note("Checks every 15 seconds while open. Active work needs a recent heartbeat. Scheduled checks age separately.");
+        action("Draft tools and catalog", false, this::home);
         TextView[] cards = new TextView[ids.length];
         for (int i = 0; i < ids.length; i++) {
             TextView card = label(names[i] + "\nChecking…", 16, MUTED, false, 12);
@@ -323,7 +366,8 @@ public final class MainActivity extends Activity {
         new Thread(() -> {
             HttpsURLConnection http = null;
             int code = 0;
-            JSONArray records = null;
+            ActivitySnapshot records = null;
+            boolean jsonResponse = false;
             try {
                 http = (HttpsURLConnection)new URL(BASE + "/api/mobile/activity").openConnection();
                 http.setInstanceFollowRedirects(false);
@@ -332,10 +376,17 @@ public final class MainActivity extends Activity {
                 http.setReadTimeout(6000);
                 http.setRequestProperty("X-AMS-Mobile-Session", token);
                 code = http.getResponseCode();
-                if (code == 200) {
+                jsonResponse = isJson(http);
+                if ((code==401 || code==403) && jsonResponse) {
+                    try(InputStream error=http.getErrorStream()){
+                        JSONObject body=new JSONObject(new String(error.readNBytes(16384),StandardCharsets.UTF_8));
+                        jsonResponse=!body.has("protection") && body.optJSONObject("error")==null;
+                    } catch(Exception ignored) { jsonResponse=false; }
+                }
+                if (code == 200 && jsonResponse) {
                     try (InputStream in = http.getInputStream()) {
-                        JSONObject response = new JSONObject(new String(in.readNBytes(16384), StandardCharsets.UTF_8));
-                        records = response.getJSONArray("reports");
+                        JSONObject response = new JSONObject(new String(in.readNBytes(65536), StandardCharsets.UTF_8));
+                        records = new ActivitySnapshot(response, ids);
                     }
                 }
             } catch (Exception ignored) {
@@ -344,14 +395,18 @@ public final class MainActivity extends Activity {
                 if (http != null) http.disconnect();
             }
             final int status = code;
-            final JSONArray rows = records;
+            final ActivitySnapshot board = records;
+            final boolean gated = isAccessGate(status, jsonResponse);
             runOnUiThread(() -> {
                 if (!watching(version)) return;
+                if (gated) {
+                    login("The protected preview did not admit this device.");return;
+                }
                 if (status == 401 || status == 403) {
                     login("Please sign in again.");
                     return;
                 }
-                boolean ok = rows != null && rows.length() == ids.length;
+                boolean ok = board != null;
                 int retry = ok ? 0 : Math.min(2, failures + 1);
                 int delay = 15 << retry;
                 long received = android.os.SystemClock.elapsedRealtime();
@@ -359,38 +414,21 @@ public final class MainActivity extends Activity {
                     public void run() {
                         if (!watching(version)) return;
                         long elapsed = android.os.SystemClock.elapsedRealtime() - received;
-                        int fresh = 0, active = 0;
-                        for (int i = 0; i < ids.length; i++) {
-                            JSONObject row = ok ? rows.optJSONObject(i) : null;
-                            boolean known = row != null && ids[i].equals(row.optString("agent"))
-                                && row.optLong("age", -1) >= 0 && row.optLong("age") < 86400000;
-                            long age = known ? row.optLong("age") + elapsed : 0;
-                            String state = known ? row.optString("state") : "unknown";
-                            String tag = switch (state) {
-                                case "working" -> "Working";
-                                case "approval" -> "Needs approval";
-                                case "blocked" -> "Blocked";
-                                case "failed" -> "Failed";
-                                case "idle" -> "Idle";
-                                case "completed" -> "Completed";
-                                case "stale" -> "Last report";
-                                default -> ok ? "No report" : "Feed unavailable";
-                            };
-                            boolean current = known && age < 90000 && !tag.equals("Last report") && !tag.equals("No report");
-                            boolean working = current && state.equals("working");
-                            if (current) fresh++;
-                            if (working) active++;
-                            int color = !current ? MUTED : working ? LIME :
-                                (state.equals("approval") || state.equals("blocked") || state.equals("failed")) ? 0xffffba76 : SKY;
-                            String detail = known ? "\n" + row.optString("task") + "\n" +
-                                (age < 60000 ? age / 1000 + "s" : age / 60000 + "m") + " ago" : "";
-                            String line = names[i] + "\n●  " + (known && !current ? "Stale" : tag) + detail;
-                            TextView card = cards[i];
-                            card.setTextColor(color);
-                            if (!line.contentEquals(card.getText())) card.setText(line);
+                        for (int i=0; i<ids.length; i++) {
+                            String line=names[i]+"\n"+(ok ? board.description(i,elapsed) : "Feed unavailable");
+                            TextView card=cards[i];
+                            card.setTextColor(!ok ? MUTED : switch(board.tone(i,elapsed)){
+                                case "working" -> LIME;
+                                case "warning" -> 0xffffba76;
+                                case "current" -> SKY;
+                                default -> MUTED;
+                            });
+                            if(!line.contentEquals(card.getText()))card.setText(line);
                         }
-                        summary.setText(ok ? active + " working   /   " + fresh + " of 8 current" :
-                            "Feed unavailable • retry in " + delay + "s");
+                        String headline=ok ? board.summary(elapsed) :
+                            (status==503 ? "Activity service unavailable" : "Feed unavailable")+" • retry in "+delay+"s";
+                        summary.setTextColor(ok && board.payments.equals("PAUSED") ? SKY : 0xffffba76);
+                        if(!headline.contentEquals(summary.getText()))summary.setText(headline);
                         if (ok) feedHandler.postDelayed(this, 1000);
                     }
                 };

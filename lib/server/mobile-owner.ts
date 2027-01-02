@@ -16,6 +16,15 @@ export interface Vault {
   remove(key: string): Promise<number>
   count(key: string): Promise<number>
 }
+function enrollment(device: string) {
+  const phone = createPublicKey({ key: Buffer.from(device, "base64"), format: "der", type: "spki" })
+  if (phone.asymmetricKeyType !== "ec" || phone.asymmetricKeyDetails?.namedCurve !== "prime256v1") {
+    throw new Error("Invalid phone enrollment")
+  }
+  const spki = phone.export({ format: "der", type: "spki" })
+  return { phone, spki }
+}
+
 export function mobileOwner(config: Config, vault: Vault, keys: JWTVerifyGetKey = googleKeys) {
   const prefix = "ams:mobile:v1:" + digest(JSON.stringify(config)) + ":"
   const key = (type: string, value: string) => prefix + type + ":" + digest(value)
@@ -24,16 +33,17 @@ export function mobileOwner(config: Config, vault: Vault, keys: JWTVerifyGetKey 
       return (await vault.count(prefix + operation + ":" + Math.floor(Date.now() / 60000))) <= 40
     },
     async challenge() {
+      const { spki } = enrollment(config.device)
       const nonce = random()
+      const fingerprint = createHash("sha256").update(nonce).update(spki).digest("base64url")
       await vault.put(key("nonce", nonce), "pending", 180)
-      return { nonce, clientId: config.audience }
+      return { nonce, clientId: config.audience, deviceFingerprint: fingerprint }
     },
     async exchange(nonce: string, idToken: string, proof: string) {
       if (!opaque.test(nonce) || idToken.length > 8192) return null
       try {
-        const phone = createPublicKey({key: Buffer.from(config.device, "base64"), format: "der", type: "spki"})
-        if (phone.asymmetricKeyType !== "ec" || phone.asymmetricKeyDetails?.namedCurve !== "prime256v1" ||
-            !verify("sha256", new TextEncoder().encode("ams-login-v1:" + nonce + ":" + idToken), phone, Uint8Array.from(Buffer.from(proof, "base64")))) return null
+        const { phone } = enrollment(config.device)
+        if (!verify("sha256", new TextEncoder().encode("ams-login-v1:" + nonce + ":" + idToken), phone, Uint8Array.from(Buffer.from(proof, "base64")))) return null
       } catch { return null }
       const challengeKey = key("nonce", nonce)
       if (await vault.read(challengeKey) !== "pending") return null

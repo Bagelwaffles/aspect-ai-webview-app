@@ -23,7 +23,8 @@ async function fixture() {
     async count() { return 41 },
   }
   const api = mobileOwner(config,vault,async () => publicKey)
-  const { nonce } = await api.challenge()
+  const { nonce, deviceFingerprint } = await api.challenge()
+  assert.equal(deviceFingerprint, createHash("sha256").update(nonce).update(Buffer.from(config.device, "base64")).digest("base64url"))
   async function issue(extra: Record<string,unknown> = {}) {
     return new SignJWT({ nonce, sub:"owner", iss:"https://accounts.google.com", exp:Math.floor(Date.now()/1000)+60,
       email:config.email, email_verified:true, aud:config.audience, azp:config.presenter, ...extra })
@@ -81,4 +82,32 @@ test("all live agents and only live agents map to bounded execution briefs",()=>
     assert.equal(mobileBrief({agent:a.slug,fields:{}}),null)
   }
   assert.equal(mobileBrief({agent:"__proto__",fields:{}}),null)
+})
+
+test("bad enrollment fails before any challenge is stored", async () => {
+  const { vault, store } = await fixture()
+  store.clear()
+  await assert.rejects(mobileOwner({ ...config, device: "invalid" }, vault).challenge())
+  assert.equal(store.size, 0)
+})
+
+test("native session routes refuse browser requests and fail closed when disabled", async () => {
+  const { POST, DELETE } = await import("../app/api/mobile/session/route")
+  const url = "https://example.test/api/mobile/session"
+  const previous = process.env.AMS_MOBILE_ENABLED
+  try {
+    process.env.AMS_MOBILE_ENABLED = "false"
+    const body = JSON.stringify({action:"challenge"})
+    const headers = { "content-type":"application/json", "content-length":String(body.length) }
+    const res = await POST(new Request(url, {method:"POST", body, headers}))
+    assert.equal(res.status,503)
+    assert.equal(res.headers.get("cache-control"),"private, no-store")
+    assert.equal((await POST(new Request(url, {method:"POST",body,headers:{...headers,origin:"https://example.test"}}))).status,403)
+    assert.equal((await DELETE(new Request(url, {method:"DELETE",headers:{cookie:"other=x"}}))).status,403)
+    const { GET } = await import("../app/api/mobile/activity/route")
+    assert.equal((await GET(new Request("https://example.test/api/mobile/activity"))).status,401)
+  } finally {
+    if (previous === undefined) delete process.env.AMS_MOBILE_ENABLED
+    else process.env.AMS_MOBILE_ENABLED = previous
+  }
 })

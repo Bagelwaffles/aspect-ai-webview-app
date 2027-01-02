@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
-import { authorizedAgent, parseReport, snapshot, specialists } from "../lib/server/commander-activity"
+import { authorizedAgent, parseReport, snapshot, specialists } from "../lib/server/mobile-report"
 
 const now = 1000000
 const report = { agent: "engineering", state: "working", task: "Checking preview", at: now }

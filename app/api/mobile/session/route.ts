@@ -6,7 +6,8 @@ export const dynamic = "force-dynamic"
 const reply = (data: unknown, status = 200) => Response.json(data, {
   status, headers: { "Cache-Control": "private, no-store" },
 })
-const unavailable = () => reply({ error: "Mobile sign-in is not enabled on this server." }, 503)
+const unavailable = () => reply({ error: "Mobile sign-in is not enabled or configured on this server." }, 503)
+const interrupted = () => reply({ error: "The pairing or session service is unavailable. Try again later." }, 503)
 const input = z.discriminatedUnion("action", [
   z.object({ action: z.literal("challenge") }).strict(),
   z.object({ action: z.literal("exchange"), nonce: z.string().length(43), proof: z.string().min(88).max(104), idToken: z.string().min(1).max(8192) }).strict(),
@@ -26,13 +27,14 @@ export async function POST(request: Request) {
     if (data.action === "challenge") return reply(await service.challenge())
     const session = await service.exchange(data.nonce, data.idToken, data.proof)
     return session ? reply(session) : reply({ error: "Owner verification failed. Check the Google account and Android client registration." }, 401)
-  } catch { return unavailable() }
+  } catch { return interrupted() }
 }
 export async function DELETE(request: Request) {
+  if (request.headers.has("origin") || request.headers.has("cookie")) return reply({ error: "Native app required" }, 403)
   try {
     const service = configuredMobile()
     if (!service) return unavailable()
     await service.logout(request.headers.get("x-ams-mobile-session") ?? "")
     return reply({ ok: true })
-  } catch { return unavailable() }
+  } catch { return interrupted() }
 }
