@@ -8,7 +8,7 @@ New paid sales are opt-in and fail closed. Production capability status, existin
 - `NEXT_PUBLIC_AMS_QUICK_AUDIT_CHECKOUT_ENABLED`: must be exactly `true` in addition to the existing Quick Audit infrastructure checks and the durable Redis launch key being enabled.
 - `NEXT_PUBLIC_AMS_CREDIT_TOPUP_CHECKOUT_ENABLED`: must be exactly `true` before an existing subscriber can purchase credit top-ups.
 - Missing, malformed, or false flags keep the corresponding checkout closed.
-- The public Agent Store reads the same explicit flags so its commercial labels do not infer purchase availability from an agent's production capability.
+- The public Agent Store reads the explicit subscription sales flag and conservatively directs audit inquiries to the runtime-gated audit page. Commercial labels do not infer purchase availability from an agent's production capability.
 
 ## Preserved behavior
 

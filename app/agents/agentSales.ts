@@ -39,13 +39,13 @@ export function getAgentSalesOffer(
   if (isSubscriptionAgent(agent)) {
     return {
       mode: "subscription",
-      label: subscriptionCheckoutLive ? "Available now" : "Production-verified; checkout paused",
+      label: subscriptionCheckoutLive ? "Available now" : "Included in AMS plans",
       price: "From $29/month",
       detail: subscriptionCheckoutLive
         ? "Included in every AMS shared-credit subscription plan. One completed generation uses one shared plan credit."
-        : "This agent is production-verified, but AMS is not accepting new subscription payments right now. Existing customers can still manage billing.",
-      primaryLabel: subscriptionCheckoutLive ? "Choose an AMS plan" : "View plan availability",
-      primaryHref: "/pricing#plans",
+        : "Existing subscribers can use this tool with shared credits. No new subscription payment can start while checkout is closed.",
+      primaryLabel: subscriptionCheckoutLive ? "Choose an AMS plan" : "Get in touch",
+      primaryHref: subscriptionCheckoutLive ? "/pricing#plans" : "/contact",
       secondaryLabel: "Open this agent",
       secondaryHref: agent.launchHref,
       ...video,
@@ -55,13 +55,13 @@ export function getAgentSalesOffer(
   if (agent.slug === "marketing-audit-agent") {
     return {
       mode: "one-time",
-      label: auditCheckoutLive ? "Public paid service" : "Checkout paused",
+      label: auditCheckoutLive ? "Public paid service" : "Inquiries welcome",
       price: "$49 one-time",
       detail: auditCheckoutLive
         ? "The existing Quick Marketing Audit offer is available through the AMS checkout and fulfillment path."
-        : "The $49 Quick Marketing Audit is an existing offer, but checkout is paused and no payment is accepted.",
-      primaryLabel: auditCheckoutLive ? "Buy the $49 audit" : "Review the $49 audit offer",
-      primaryHref: "/quick-marketing-audit",
+        : "Ask AMS about the $49 Quick Marketing Audit. Checkout is paused and no payment is accepted.",
+      primaryLabel: auditCheckoutLive ? "Buy the $49 audit" : "Ask about the $49 audit",
+      primaryHref: auditCheckoutLive ? "/quick-marketing-audit" : "/contact?topic=audit",
       secondaryLabel: "See all pricing",
       secondaryHref: "/pricing",
       ...video,

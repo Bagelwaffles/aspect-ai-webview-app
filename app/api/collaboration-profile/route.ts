@@ -11,7 +11,7 @@ export async function GET() {
       short_name: "AMS",
       website: "https://www.aspectmarketingsolutions.app/",
       collaboration_page: "https://www.aspectmarketingsolutions.app/collaborate",
-      contact_email: "kimberleyaversbiz@gmail.com",
+      contact_email: "kimberley@aspectmarketingsolutions.app",
       positioning:
         "AMS is building a coordinated AI operating layer for business growth using specialized agents, automation, controlled integrations, and human approval where higher-impact actions require it.",
     },

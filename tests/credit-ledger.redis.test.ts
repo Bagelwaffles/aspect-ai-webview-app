@@ -9,6 +9,7 @@ import {
   UpstashCreditLedgerAdapter,
   creditBalanceKeys,
 } from "../lib/server/credit-ledger"
+import { monthlyCreditsForPlan } from "../lib/server/plan-credits"
 import { UpstashStripeEntitlementWriter } from "../lib/server/stripe-entitlements"
 
 const integrationEnabled = process.env.AMS_REDIS_INTEGRATION === "1"
@@ -47,6 +48,7 @@ test(
     ]
 
     try {
+      const starterCredits = monthlyCreditsForPlan("starter")
       const entitlementWriter = new UpstashStripeEntitlementWriter(redis)
       await entitlementWriter.apply({
         subject: account,
@@ -64,6 +66,7 @@ test(
       })
 
       assert.equal(await redis.get(balanceKeys.cycle), `${subscriptionId}:100`)
+      assert.equal(Number(await redis.get(balanceKeys.plan)), starterCredits)
       await redis.set(balanceKeys.plan, 2)
       await redis.set(balanceKeys.topup, 2)
 
@@ -89,14 +92,18 @@ test(
       })
       assert.equal(await redis.get(balanceKeys.cycle), `${subscriptionId}:200`)
 
+      // A refund from the prior cycle must leave the new allocation untouched.
+      assert.equal(Number(await redis.get(balanceKeys.plan)), starterCredits)
+      assert.equal(Number(await redis.get(balanceKeys.topup)), 1)
+
       const refunded = await ledger.refund({ account, idempotencyKey })
       assert.equal(refunded.state, "refunded")
-      assert.equal(Number(await redis.get(balanceKeys.plan)), 2_000)
+      assert.equal(Number(await redis.get(balanceKeys.plan)), starterCredits)
       assert.equal(Number(await redis.get(balanceKeys.topup)), 2)
 
       const replay = await ledger.refund({ account, idempotencyKey })
       assert.equal(replay.idempotent, true)
-      assert.equal(Number(await redis.get(balanceKeys.plan)), 2_000)
+      assert.equal(Number(await redis.get(balanceKeys.plan)), starterCredits)
       assert.equal(Number(await redis.get(balanceKeys.topup)), 2)
     } finally {
       await redis.del(...cleanupKeys)

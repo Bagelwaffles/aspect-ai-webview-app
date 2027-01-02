@@ -19,7 +19,7 @@ test("n8n automation is blocked while the former cloud worker is unavailable", (
   assert.doesNotMatch(agent.statusReason, /instance and orchestrator are online/i)
 })
 
-test("marketing audit reflects the open production checkout without overstating paid proof", () => {
+test("marketing audit remains Beta with sales paused pending owner approval and fresh paid proof", () => {
   const agent = getAgent("marketing-audit-agent")
   assert.ok(agent)
   assert.equal(agent.status, "beta")

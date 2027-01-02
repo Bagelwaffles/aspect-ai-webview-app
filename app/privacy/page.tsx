@@ -1,17 +1,18 @@
 import { AmsPublicHeader } from "@/components/ams-public-header"
 import { AmsPublicFooter } from "@/components/ams-public-footer"
+import { AMS_PUBLIC_EMAIL, AMS_PUBLIC_EMAIL_HREF } from "@/lib/ams-public"
 export const metadata = {
   title: "Privacy Policy | Aspect Marketing Solutions",
   description: "Privacy policy for Aspect Marketing Solutions web services and the AMS Android companion app.",
 }
 
-const updated = "October 9, 2026"
+const updated = "December 30, 2026"
 
 export default function PrivacyPolicyPage() {
   return (
-    <>
+    <div className="ams-public-page">
       <AmsPublicHeader />
-      <main className="ams-public-page ams-public-page min-h-screen bg-background px-5 py-12 sm:px-8 lg:py-16">
+      <main id="main-content" tabIndex={-1} className="min-h-screen bg-background px-5 py-12 sm:px-8 lg:py-16">
       <article className="mx-auto max-w-4xl space-y-8 text-foreground">
         <header className="space-y-3 border-b border-border pb-8">
           <p className="text-sm font-medium uppercase tracking-[0.18em] text-primary">Aspect Marketing Solutions</p>
@@ -134,12 +135,12 @@ export default function PrivacyPolicyPage() {
           <h2 className="text-2xl font-bold">11. Privacy contact</h2>
           <p className="leading-7 text-muted-foreground">
             Aspect Marketing Solutions<br />
-            Privacy and support contact: <a className="text-primary underline underline-offset-4" href="mailto:kimberleyaversbiz@gmail.com">kimberleyaversbiz@gmail.com</a>
+            Privacy and support contact: <a className="text-primary underline underline-offset-4" href={AMS_PUBLIC_EMAIL_HREF}>{AMS_PUBLIC_EMAIL}</a>
           </p>
         </section>
       </article>
     </main>
       <AmsPublicFooter />
-    </>
+    </div>
   )
 }

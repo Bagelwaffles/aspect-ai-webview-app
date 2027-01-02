@@ -27,9 +27,9 @@ export default async function EthicalAgentFarmPage() {
   const auditCheckoutLive = await isQuickAuditRuntimeLaunchEnabled()
 
   return (
-    <>
+    <div className="ams-public-page">
       <AmsPublicHeader />
-      <main className="ams-public-page min-h-screen bg-background px-6 py-10">
+      <main id="main-content" tabIndex={-1} className="min-h-screen bg-background px-6 py-10">
       <div className="mx-auto max-w-6xl space-y-10">
         <section className="grid gap-6 lg:grid-cols-[1.4fr_0.9fr]">
           <div className="space-y-4">
@@ -121,16 +121,16 @@ export default async function EthicalAgentFarmPage() {
                   <CardDescription>One-time service</CardDescription>
                   <CardTitle>Quick Marketing Audit</CardTitle>
                 </div>
-                <Badge>{auditCheckoutLive ? "Public paid service" : "Checkout paused"}</Badge>
+                <Badge>{auditCheckoutLive ? "Public paid service" : "Inquiries welcome"}</Badge>
               </div>
               <CardDescription className="leading-6">
-                The intended $49 audit includes five problems, five fixes, stronger messaging, one promotional post, and a practical 7-day action plan. {auditCheckoutLive ? "Delivery is targeted within 48 hours." : "Checkout is paused; no payment is accepted."}
+                The $49 audit includes five problems, five fixes, stronger messaging, one promotional post, and a practical 7-day action plan. {auditCheckoutLive ? "Delivery is targeted within 48 hours." : "Checkout is paused. Contact us to ask about availability."}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Button asChild className="w-full">
-                <Link href="/quick-marketing-audit">
-                  {auditCheckoutLive ? "Get my audit — $49" : "Review the $49 audit offer"} <ArrowRight className="ml-2 h-4 w-4" />
+                <Link href={auditCheckoutLive ? "/quick-marketing-audit" : "/contact?topic=audit"}>
+                  {auditCheckoutLive ? "Get my audit — $49" : "Ask about the $49 audit"} <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
             </CardContent>
@@ -210,6 +210,6 @@ export default async function EthicalAgentFarmPage() {
       </div>
     </main>
       <AmsPublicFooter />
-    </>
+    </div>
   )
 }
