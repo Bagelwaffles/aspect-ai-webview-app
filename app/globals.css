@@ -482,6 +482,21 @@
   font-size: 13px;
 }
 
+/* Keep secondary inquiry actions legible against the dark public surface. */
+.ams-public-page .ams-contact-form button.border,
+.ams-public-page a[data-slot="button"][href^="mailto:"] {
+  color: var(--ams-public-text);
+  border-color: #657d97;
+  background-color: #102135;
+}
+
+.ams-public-page .ams-contact-form button.border:is(:hover, :focus-visible),
+.ams-public-page a[data-slot="button"][href^="mailto:"]:is(:hover, :focus-visible) {
+  color: #ffffff;
+  border-color: var(--ams-public-cyan);
+  background-color: #193d55;
+}
+
 .ams-contact-form {
   display: grid;
   gap: 16px;
