@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server"
 
 import { isSpecialistId } from "@/lib/specialists/catalog"
 import { authorizeCommanderRequest } from "@/lib/server/commander-auth"
-import { runSpecialist } from "@/lib/server/specialist-workers"
+import {
+  getCommanderActivitySnapshot,
+  refreshCommanderActivity,
+} from "@/lib/server/commander-activity"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -28,10 +31,28 @@ export async function GET(request: NextRequest, context: RouteContext) {
     return json({ ok: false, code: "UNKNOWN_SPECIALIST" }, 404)
   }
 
-  const specialist = await runSpecialist(id)
-  return json({ ok: true, specialist })
+  const snapshot = await getCommanderActivitySnapshot()
+  const report = snapshot.reports.find((item) => item.agent === id)
+  return json({ ok: true, schemaVersion: snapshot.schemaVersion, checkedAt: snapshot.checkedAt, report })
 }
 
 export async function POST(request: NextRequest, context: RouteContext) {
-  return GET(request, context)
+  if (!(await authorizeCommanderRequest(request)).ok) {
+    return json({ ok: false, code: "COMMANDER_AUTH_REQUIRED" }, 401)
+  }
+
+  const { id } = await context.params
+  if (!isSpecialistId(id)) {
+    return json({ ok: false, code: "UNKNOWN_SPECIALIST" }, 404)
+  }
+
+  const refreshed = await refreshCommanderActivity({}, [id])
+  const report = refreshed.snapshot.reports.find((item) => item.agent === id)
+  return json({
+    ok: true,
+    ran: id,
+    executionPerformed: true,
+    mutationPerformed: false,
+    report,
+  })
 }

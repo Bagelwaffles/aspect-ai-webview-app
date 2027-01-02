@@ -4,6 +4,7 @@ import { redirect } from "next/navigation"
 import { Bot, Gauge, ShieldCheck } from "lucide-react"
 
 import { verifyInternalAdminCookie } from "@/app/lib/internal-admin-cookie"
+import { persistCommanderSnapshot } from "@/lib/server/commander-activity"
 import { getCommanderSnapshot } from "@/lib/server/specialist-workers"
 
 import styles from "../dashboard.module.css"
@@ -31,6 +32,7 @@ export default async function CommanderDashboardPage() {
   }
 
   const snapshot = await getCommanderSnapshot()
+  await persistCommanderSnapshot(snapshot)
 
   return (
     <main className={styles.shell}>

@@ -64,6 +64,14 @@ test("commander payments card is PAUSED only when checkout is verifiably closed"
   assert.equal(liveStripe.paused, false)
   assert.equal(liveStripe.stripeMode, "live")
 
+  const conflict = commanderPaymentsCheck({
+    ...pausedEnv,
+    STRIPE_SECRET_KEY: "sk_test_example",
+    AMS_STRIPE_QUICK_AUDIT_LIVE_SECRET_KEY: "sk_live_example",
+  })
+  assert.equal(conflict.status, "UNKNOWN")
+  assert.equal(conflict.paused, false)
+
   const pausedSnapshot = await getCommanderSnapshot({ env: pausedEnv })
   assert.equal(pausedSnapshot.paymentsStatus, "PAUSED")
   assert.equal(pausedSnapshot.paymentsPaused, true)

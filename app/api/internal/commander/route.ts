@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server"
 
 import { authorizeCommanderRequest } from "@/lib/server/commander-auth"
-import { getCommanderSnapshot } from "@/lib/server/specialist-workers"
+import {
+  getCommanderActivitySnapshot,
+  refreshCommanderActivity,
+} from "@/lib/server/commander-activity"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -18,7 +21,7 @@ export async function GET(request: NextRequest) {
     return json({ ok: false, code: "COMMANDER_AUTH_REQUIRED" }, 401)
   }
 
-  const snapshot = await getCommanderSnapshot()
+  const snapshot = await getCommanderActivitySnapshot()
   return json({ ok: true, ...snapshot })
 }
 
@@ -27,12 +30,12 @@ export async function POST(request: NextRequest) {
     return json({ ok: false, code: "COMMANDER_AUTH_REQUIRED" }, 401)
   }
 
-  const snapshot = await getCommanderSnapshot()
+  const refreshed = await refreshCommanderActivity()
   return json({
     ok: true,
     ran: "all",
     executionPerformed: true,
     mutationPerformed: false,
-    ...snapshot,
+    ...refreshed.snapshot,
   })
 }

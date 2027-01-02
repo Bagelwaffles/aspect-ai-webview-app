@@ -16,17 +16,27 @@ The Commander is Aspect Overmind. Eight specialist workers sit under it. They re
 ## Operator surfaces
 
 - Dashboard: `/dashboard/commander`
-- All workers: `GET /api/internal/commander`
-- One worker: `GET /api/internal/commander/<id>`
+- Cached snapshot: `GET /api/internal/commander`
+- Cached specialist: `GET /api/internal/commander/<id>`
+- Operator refresh: `POST /api/internal/commander`
+- Provider readiness: `GET /api/internal/commander/readiness`
+- Scheduler (disabled by default): `GET /api/internal/commander/schedule`
 
 These routes require the internal operator cookie or `AMS_INTERNAL_API_KEY`.
+
+PR #340 can call `getCommanderActivitySnapshot()` from `lib/server/commander-activity.ts` in-process. That read never runs workers.
 
 ## Honest connection rules
 
 - Dashboard connected means the worker finished its check and returned a report.
-- External connected means the required account or key actually answered.
+- External connected means a provider actually answered a read-only verification.
+- A configured API key alone is reported as `configured`, never `verified`.
 - Missing Shopify, Stripe, Twitch, YouTube, Tavily, or Redis is reported as **not connected**.
 - Payments stay paused. These workers never open checkout.
+
+## Scheduling
+
+`AMS_WORKER_SCHEDULING_ENABLED` defaults to false. When enabled, due checks reuse the existing daily `/api/internal/monitoring/run` cron. No second Vercel cron is added, because the free-tier/existing cron limit cannot honor 15-minute cadences.
 
 ## Payments
 

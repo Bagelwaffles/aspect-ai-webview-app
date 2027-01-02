@@ -387,7 +387,8 @@ export async function getStoredLinkedInOrganizationAccessToken(options: LinkedIn
   const loaded = await loadConnection(options)
   if (!loaded) return null
   if (clean(env.AMS_LINKEDIN_AUTHOR_URN) !== loaded.record.organizationUrn) return null
-  if (loaded.record.expiresAt && Date.parse(loaded.record.expiresAt) <= Date.now()) return null
+  const now = (options.now ?? (() => new Date()))().getTime()
+  if (loaded.record.expiresAt && Date.parse(loaded.record.expiresAt) <= now) return null
   return {
     accessToken: loaded.secret.accessToken,
     organizationUrn: loaded.record.organizationUrn,

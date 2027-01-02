@@ -87,16 +87,34 @@ function checkoutPaused(env: NodeJS.ProcessEnv) {
   )
 }
 
-function stripeModeFromEnv(env: NodeJS.ProcessEnv): StripeMode {
-  const key =
-    env.STRIPE_SECRET_KEY?.trim() ||
-    env.AMS_STRIPE_QUICK_AUDIT_LIVE_SECRET_KEY?.trim() ||
-    env.AMS_STRIPE_QUICK_AUDIT_SECRET_KEY?.trim() ||
-    ""
-  if (!key) return "missing"
+function stripeKeysFromEnv(env: NodeJS.ProcessEnv) {
+  return [
+    env.STRIPE_SECRET_KEY,
+    env.AMS_STRIPE_QUICK_AUDIT_LIVE_SECRET_KEY,
+    env.AMS_STRIPE_QUICK_AUDIT_SECRET_KEY,
+  ]
+    .map((value) => value?.trim() ?? "")
+    .filter(Boolean)
+}
+
+function stripeModeFromKey(key: string): Exclude<StripeMode, "missing"> {
   if (key.startsWith("sk_live_") || key.startsWith("rk_live_")) return "live"
   if (key.startsWith("sk_test_") || key.startsWith("rk_test_")) return "test"
   return "unknown"
+}
+
+function stripeModeFromEnv(env: NodeJS.ProcessEnv): StripeMode {
+  const modes = new Set(stripeKeysFromEnv(env).map(stripeModeFromKey))
+  if (modes.size === 0) return "missing"
+  if (modes.has("live") && modes.has("test")) return "unknown"
+  if (modes.has("unknown")) return "unknown"
+  if (modes.has("live")) return "live"
+  return "test"
+}
+
+export function stripeConfigConflict(env: NodeJS.ProcessEnv = process.env) {
+  const modes = new Set(stripeKeysFromEnv(env).map(stripeModeFromKey))
+  return modes.has("live") && modes.has("test")
 }
 
 export function commanderPaymentsCheck(
@@ -112,6 +130,16 @@ export function commanderPaymentsCheck(
       checkoutClosed: false,
       stripeMode,
       reason: "A paid checkout flag is open. Payments are not paused.",
+    }
+  }
+
+  if (stripeConfigConflict(env)) {
+    return {
+      status: "UNKNOWN",
+      paused: false,
+      checkoutClosed: true,
+      stripeMode: "unknown",
+      reason: "Checkout flags are closed, but test and live Stripe keys are both present.",
     }
   }
 
@@ -231,9 +259,10 @@ async function runCompliance(definition: SpecialistDefinition, context: WorkerCo
   if (authConfigured && origin && owner) {
     return report(definition, context.now(), {
       dashboardConnection: "connected",
-      externalConnection: "connected",
-      status: "ok",
-      summary: "Google sign-in, NextAuth origin, and the owner allowlist are configured.",
+      externalConnection: "not_connected",
+      status: "degraded",
+      summary:
+        "Google sign-in, NextAuth origin, and the owner allowlist are configured. A configured key is not a verified Google connection.",
       details,
     })
   }
@@ -275,10 +304,10 @@ async function runRevenue(definition: SpecialistDefinition, context: WorkerConte
 
   return report(definition, context.now(), {
     dashboardConnection: "connected",
-    externalConnection: telemetry.fiverr.intakeConfigured ? "connected" : "not_connected",
+    externalConnection: "not_connected",
     status: "paused",
     summary: telemetry.fiverr.intakeConfigured
-      ? "Paid checkout is paused. Fiverr intake is configured for operator review."
+      ? "Paid checkout is paused. Fiverr intake is configured, but a configured key is not a verified Fiverr connection."
       : "Paid checkout is paused. Fiverr intake is not connected.",
     details,
   })
@@ -295,16 +324,16 @@ async function runGrowth(definition: SpecialistDefinition, context: WorkerContex
   const details = [
     `Live growth agents: ${liveGrowth.map((agent) => agent.name).join(", ") || "none"}`,
     `Analytics persistence: ${redis.state}`,
-    `Live research provider: ${researchConfigured ? "configured" : "not connected"}`,
+    `Live research provider: ${researchConfigured ? "configured, not verified" : "not connected"}`,
     "This worker does not scrape competitors or invent rankings.",
   ]
 
   return report(definition, context.now(), {
     dashboardConnection: "connected",
-    externalConnection: redis.state === "ready" ? "connected" : "not_connected",
-    status: redis.state === "ready" ? (researchConfigured ? "ok" : "degraded") : "not_connected",
+    externalConnection: "not_connected",
+    status: redis.state === "ready" ? "degraded" : "not_connected",
     summary: researchConfigured
-      ? "Growth catalog and analytics storage are available. Live research is configured."
+      ? "Growth catalog is available. Live research is configured, but a configured key is not a verified research connection."
       : "Growth catalog is available. Live competitive research stays not connected until TAVILY_API_KEY is set.",
     details,
   })
@@ -421,14 +450,16 @@ async function runCreator(definition: SpecialistDefinition, context: WorkerConte
     "Creator jobs stay approval-first. This worker does not publish.",
   ]
 
-  const anyExternal = twitchConnected || youtubeConnected || publisherReady
+  const anyExternal = twitchConnected || youtubeConnected
   return report(definition, context.now(), {
     dashboardConnection: "connected",
     externalConnection: anyExternal ? "connected" : "not_connected",
-    status: anyExternal ? "ok" : "not_connected",
+    status: anyExternal ? "ok" : publisherReady ? "degraded" : "not_connected",
     summary: anyExternal
       ? "At least one creator automation connection answered."
-      : "Creator automations are present in code, but Twitch, YouTube, and social publishing are not connected here.",
+      : publisherReady
+        ? "Social publishing keys are configured, but a configured key is not a verified publishing connection."
+        : "Creator automations are present in code, but Twitch, YouTube, and social publishing are not connected here.",
     details,
   })
 }
@@ -454,13 +485,13 @@ async function runMerch(definition: SpecialistDefinition, context: WorkerContext
   }
 
   try {
-    const shop = await verifyShopifyAdminConnection()
-    details.push(`Shopify shop identity: ${shop.name} (${shop.myshopifyDomain})`)
+    await verifyShopifyAdminConnection()
+    details.push("Shopify shop identity read succeeded")
     return report(definition, context.now(), {
       dashboardConnection: "connected",
       externalConnection: "connected",
       status: "ok",
-      summary: `Shopify Admin answered for ${shop.myshopifyDomain}. Catalog writes stay draft-only.`,
+      summary: "Shopify Admin answered a shop identity read. Catalog writes stay draft-only.",
       details,
     })
   } catch {
@@ -505,13 +536,13 @@ export async function runSpecialist(
   try {
     const result = await runners[id](definition, context)
     return { ...result, paymentsPaused: payments.paused }
-  } catch (error) {
+  } catch {
     return report(definition, context.now(), {
       dashboardConnection: "not_connected",
       externalConnection: "not_connected",
       status: "not_connected",
       summary: "This specialist worker failed before it could finish its check.",
-      details: [error instanceof Error ? error.message : "Unknown worker error"],
+      details: ["Worker check failed before a report could be completed."],
       paymentsPaused: payments.paused,
     })
   }
