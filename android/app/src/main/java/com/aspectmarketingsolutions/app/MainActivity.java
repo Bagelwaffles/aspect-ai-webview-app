@@ -25,6 +25,8 @@ import java.util.Locale;
 
 public final class MainActivity extends Activity {
     private static final String HEALTH_URL = "https://www.aspectmarketingsolutions.app/api/health";
+    private static final String AUTH_STATUS_URL = "https://www.aspectmarketingsolutions.app/api/android/auth-status";
+    private static final String LOGIN_URL = "https://www.aspectmarketingsolutions.app/login?next=/dashboard";
     private static final String PRIVACY_URL = "https://www.aspectmarketingsolutions.app/privacy";
     private static final String SUPPORT_EMAIL = "kimberleyaversbiz@gmail.com";
 
@@ -37,6 +39,7 @@ public final class MainActivity extends Activity {
     private static final int COLOR_WARN = Color.rgb(245, 185, 66);
 
     private TextView platformStatus;
+    private TextView authStatus;
     private Button refreshButton;
 
     @Override
@@ -45,6 +48,7 @@ public final class MainActivity extends Activity {
         setTitle(getString(R.string.app_name));
         setContentView(buildContent());
         refreshPlatformStatus();
+        refreshAuthStatus();
     }
 
     private View buildContent() {
@@ -91,6 +95,29 @@ public final class MainActivity extends Activity {
         refreshButton.setOnClickListener(v -> refreshPlatformStatus());
         statusCard.addView(refreshButton);
         root.addView(statusCard, sectionParams());
+
+        LinearLayout authCard = panel();
+        TextView authLabel = text("OWNER AND CUSTOMER SIGN-IN", 11, COLOR_PRIMARY, true);
+        authLabel.setLetterSpacing(0.10f);
+        authCard.addView(authLabel);
+
+        authStatus = text("Checking sign-in…", 16, COLOR_TEXT, true);
+        authStatus.setPadding(0, dp(10), 0, dp(12));
+        authCard.addView(authStatus);
+
+        TextView authHelp = text(
+                "Google blocks account sign-in inside an embedded Android browser. AMS opens Chrome so you can sign in safely. Purchases stay unavailable in this app.",
+                14,
+                COLOR_MUTED,
+                false
+        );
+        authHelp.setPadding(0, 0, 0, dp(12));
+        authCard.addView(authHelp);
+
+        Button signInButton = button("Sign in with Google");
+        signInButton.setOnClickListener(v -> openSignInInBrowser());
+        authCard.addView(signInButton);
+        root.addView(authCard, sectionParams());
 
         TextView agentHeading = text("Agent Network", 24, COLOR_TEXT, true);
         agentHeading.setPadding(0, dp(28), 0, dp(4));
@@ -242,6 +269,103 @@ public final class MainActivity extends Activity {
     private void openExternalUrl(String url) {
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
         startActivity(intent);
+    }
+
+    private void openSignInInBrowser() {
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(LOGIN_URL));
+        intent.addCategory(Intent.CATEGORY_BROWSABLE);
+        startActivity(intent);
+    }
+
+    private void refreshAuthStatus() {
+        authStatus.setText("Checking sign-in…");
+        Thread thread = new Thread(() -> {
+            String message;
+            int messageColor;
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL(AUTH_STATUS_URL);
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(7000);
+                connection.setReadTimeout(7000);
+                connection.setRequestProperty("Accept", "application/json");
+                connection.setRequestProperty("User-Agent", "AMS-Android/2.0");
+
+                int responseCode = connection.getResponseCode();
+                if (responseCode != 200) {
+                    throw new IllegalStateException("HTTP " + responseCode);
+                }
+
+                StringBuilder body = new StringBuilder();
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                        connection.getInputStream(), StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        body.append(line);
+                    }
+                }
+
+                JSONObject root = new JSONObject(body.toString());
+                String customerAuth = root.optString("customerAuth", "unknown");
+                if ("configured".equalsIgnoreCase(customerAuth)) {
+                    message = "Sign-in is available in Chrome";
+                    messageColor = COLOR_GOOD;
+                } else {
+                    message = "Sign-in is not connected on the server yet";
+                    messageColor = COLOR_WARN;
+                }
+            } catch (Exception error) {
+                try {
+                    if (connection != null) {
+                        connection.disconnect();
+                        connection = null;
+                    }
+                    URL healthUrl = new URL(HEALTH_URL);
+                    connection = (HttpURLConnection) healthUrl.openConnection();
+                    connection.setRequestMethod("GET");
+                    connection.setConnectTimeout(7000);
+                    connection.setReadTimeout(7000);
+                    connection.setRequestProperty("Accept", "application/json");
+                    connection.setRequestProperty("User-Agent", "AMS-Android/2.0");
+                    StringBuilder healthBody = new StringBuilder();
+                    try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                            connection.getInputStream(), StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            healthBody.append(line);
+                        }
+                    }
+                    JSONObject health = new JSONObject(healthBody.toString());
+                    JSONObject dependencies = health.optJSONObject("dependencies");
+                    String customerAuth = dependencies == null
+                            ? "unknown"
+                            : dependencies.optString("customerAuth", "unknown");
+                    if ("configured".equalsIgnoreCase(customerAuth)) {
+                        message = "Sign-in is available in Chrome";
+                        messageColor = COLOR_GOOD;
+                    } else {
+                        message = "Sign-in is not connected on the server yet";
+                        messageColor = COLOR_WARN;
+                    }
+                } catch (Exception fallbackError) {
+                    message = "Could not check sign-in. Open Chrome and try again.";
+                    messageColor = COLOR_WARN;
+                }
+            } finally {
+                if (connection != null) {
+                    connection.disconnect();
+                }
+            }
+
+            final String finalMessage = message;
+            final int finalColor = messageColor;
+            runOnUiThread(() -> {
+                authStatus.setText(finalMessage);
+                authStatus.setTextColor(finalColor);
+            });
+        }, "ams-auth-status");
+        thread.start();
     }
 
     private LinearLayout panel() {

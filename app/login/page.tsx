@@ -6,8 +6,10 @@ import { headers } from "next/headers"
 import { ShieldCheck } from "lucide-react"
 
 import { safeRelativeCallbackPath } from "@/app/lib/safe-relative-callback"
+import { AndroidWebViewLoginNotice } from "@/components/android-webview-login-notice"
 import { CustomerLoginButton } from "@/components/customer-login-button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { isAndroidWebViewUserAgent } from "@/lib/credit-topups"
 import { authOptions, isCustomerAuthConfigured } from "@/lib/auth"
 import { authOriginState } from "@/lib/auth-origin"
 
@@ -40,6 +42,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   const configured = isCustomerAuthConfigured()
   const originMismatch = Boolean(authOrigin.configuredOrigin && !authOrigin.matches)
+  const userAgent = requestHeaders.get("user-agent")
+  const androidWebView = isAndroidWebViewUserAgent(userAgent)
+  const chromeLoginUrl = `/login?next=${encodeURIComponent(callbackUrl)}`
 
   return (
     <>
@@ -56,7 +61,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {configured && !originMismatch ? (
+          {androidWebView ? (
+            <AndroidWebViewLoginNotice loginUrl={chromeLoginUrl} userAgent={userAgent} />
+          ) : configured && !originMismatch ? (
             <CustomerLoginButton callbackUrl={callbackUrl} />
           ) : originMismatch ? (
             <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100">
