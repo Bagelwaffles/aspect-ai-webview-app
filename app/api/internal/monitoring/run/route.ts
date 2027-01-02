@@ -4,6 +4,7 @@ import {
   authorizeMonitoringCron,
   runBackendMonitoring,
 } from "@/lib/server/backend-monitoring"
+import { runDueCommanderChecks } from "@/lib/server/commander-activity"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -18,6 +19,7 @@ export async function GET(request: NextRequest) {
   }
 
   const snapshot = await runBackendMonitoring()
+  const commander = await runDueCommanderChecks()
   return NextResponse.json(
     {
       ok: true,
@@ -26,6 +28,8 @@ export async function GET(request: NextRequest) {
       monitors: snapshot.results.length,
       newEvents: snapshot.newEvents.length,
       alertDelivery: snapshot.alertDelivery,
+      commanderSchedulingEnabled: commander.enabled,
+      commanderSpecialistsRan: commander.ran.length,
       customerFacing: false,
     },
     { headers: { "Cache-Control": "no-store" } },
