@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const offer = getAgentSalesOffer(agent, subscriptionCheckoutLive, auditCheckoutLive)
   return {
     title: `${agent.name} | Aspect Marketing Solutions`,
-    description: `${agent.description} ${offer.price}. ${offer.detail} Review current availability before purchase.`,
+    description: `${agent.description} ${offer.price}. ${offer.detail} Review current availability and verified capabilities.`,
   }
 }
 
@@ -43,16 +43,16 @@ function salesSteps(
   if (mode === "subscription" && !checkoutAvailable) {
     return [
       ["1", "Review the Live capability", "This agent is production-verified and remains available for existing entitled customers."],
-      ["2", "Check plan availability", "New AMS subscription checkout is currently paused."],
-      ["3", "Return when checkout opens", "No new subscription payment can be started while the sales gate is closed."],
+      ["2", "Get in touch", "Online checkout is not open yet. Contact AMS to ask about this tool or a monthly plan."],
+      ["3", "Start when you are ready", "When checkout opens, you can choose Starter, Growth, or Pro from the pricing page."],
     ]
   }
 
   if (mode === "one-time" && !checkoutAvailable) {
     return [
       ["1", "Review the audit offer", "See the intended scope and deliverables for the $49 Quick Marketing Audit."],
-      ["2", "Check availability", "Checkout is paused and no payment is accepted."],
-      ["3", "Order when available", "AMS will reopen checkout only after the required launch checks are complete."],
+      ["2", "Get in touch", "Book the audit by contacting AMS. No payment is taken on this page while checkout is closed."],
+      ["3", "Receive the plan", "You get specific fixes, stronger messaging, and a practical 7-day action plan."],
     ]
   }
 
@@ -111,7 +111,7 @@ export default async function AgentSalesPage({ params }: { params: Promise<{ slu
   return (
     <>
       <AmsPublicHeader />
-      <main className="ams-public-page ams-public-page min-h-screen bg-background text-foreground">
+      <main id="main-content" tabIndex={-1} className="ams-public-page min-h-screen bg-background text-foreground">
       
 
       <section className="border-b border-border/70 px-5 py-14 sm:px-8 lg:py-20">
@@ -207,13 +207,22 @@ export default async function AgentSalesPage({ params }: { params: Promise<{ slu
                 />
               </div>
             </div>
+          ) : agent.image ? (
+            <div className="overflow-hidden rounded-2xl border border-border bg-muted/20">
+              <div className="relative aspect-[16/9] w-full">
+                <Image
+                  src={agent.image.src}
+                  alt={agent.image.alt}
+                  fill
+                  sizes="(max-width: 1023px) calc(100vw - 40px), 72rem"
+                  className="object-cover"
+                />
+              </div>
+            </div>
           ) : (
-            <div role="status" className="rounded-2xl border border-border bg-muted/20 p-6">
-              <p className="font-semibold">Video preview currently unavailable</p>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                The shared sales video could not be verified. You can still review the agent&apos;s capabilities,
-                launch status, and available links on this page.
-              </p>
+            <div className="rounded-2xl border border-border bg-muted/20 p-6">
+              <p className="font-semibold">What this tool helps you do</p>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{outcome}</p>
             </div>
           )}
         </div>
@@ -274,17 +283,19 @@ export default async function AgentSalesPage({ params }: { params: Promise<{ slu
           </Card>
           <Card>
             <CardHeader>
-              <CardDescription>Why this lifecycle status</CardDescription>
-              <CardTitle>{meta.label}</CardTitle>
+              <CardDescription>Best used for</CardDescription>
+              <CardTitle>{agent.category}</CardTitle>
             </CardHeader>
-            <CardContent className="text-sm leading-6 text-muted-foreground">{agent.statusReason}</CardContent>
+            <CardContent className="text-sm leading-6 text-muted-foreground">{outcome}</CardContent>
           </Card>
           <Card>
             <CardHeader>
-              <CardDescription>Next activation gate</CardDescription>
-              <CardTitle>What moves it forward</CardTitle>
+              <CardDescription>How to start</CardDescription>
+              <CardTitle>{checkoutAvailable ? "Review the next step" : "Talk with AMS first"}</CardTitle>
             </CardHeader>
-            <CardContent className="text-sm leading-6 text-muted-foreground">{agent.nextMilestone}</CardContent>
+            <CardContent className="text-sm leading-6 text-muted-foreground">
+              {checkoutAvailable ? steps[0][2] : "Online checkout is not open yet. Contact AMS to discuss availability. No payment is accepted here."}
+            </CardContent>
           </Card>
         </div>
       </section>
@@ -329,7 +340,7 @@ export default async function AgentSalesPage({ params }: { params: Promise<{ slu
       <section className="border-t border-border/70 bg-primary/5 px-5 py-14 sm:px-8 lg:py-20">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div className="max-w-3xl space-y-2">
-            <h2 className="text-3xl font-black tracking-tight sm:text-4xl">{offer.mode === "roadmap" ? "Buy what is ready today." : `Ready for ${agent.name}?`}</h2>
+            <h2 className="text-3xl font-black tracking-tight sm:text-4xl">{offer.mode === "roadmap" ? "Explore current availability." : `Ready for ${agent.name}?`}</h2>
             <p className="leading-7 text-muted-foreground">{offer.detail}</p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">

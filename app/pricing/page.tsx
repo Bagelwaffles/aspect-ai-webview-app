@@ -1,20 +1,21 @@
-import { AmsPublicHeader } from "@/components/ams-public-header"
+import { CREDIT_TOPUP_PACKS } from "@/lib/credit-topups"
 import { AmsPublicFooter } from "@/components/ams-public-footer"
+import { AmsPublicHeader } from "@/components/ams-public-header"
 import Link from "next/link"
-import { ArrowRight, Bot, CreditCard, Sparkles } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 
 import { BillingActionButton } from "@/components/billing-actions"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { isSubscriptionCheckoutEnabled } from "@/lib/content-agent-launch"
 import { isQuickAuditRuntimeLaunchEnabled } from "@/lib/server/quick-audit-runtime"
-import { CREDIT_TOPUP_PACKS } from "@/lib/credit-topups"
 import { QUICK_MARKETING_AUDIT } from "@/lib/quick-marketing-audit"
 import { monthlyCreditsForPlan } from "@/lib/server/entitlements"
 import {
   SUBSCRIPTION_INCLUDED_AGENT_COUNT,
   SUBSCRIPTION_INCLUDED_AGENT_NAMES,
 } from "@/lib/subscription-agent-catalog"
+import { AMS_PUBLIC_EMAIL, AMS_PUBLIC_EMAIL_HREF } from "@/lib/ams-public"
 
 const LIVE_AGENT_PRICING = [
   {
@@ -61,30 +62,6 @@ const LIVE_AGENT_PRICING = [
   },
 ] as const
 
-const SAAS_PLANS = [
-  {
-    slug: "starter" as const,
-    name: "Starter",
-    price: "$29",
-    credits: monthlyCreditsForPlan("starter"),
-    fit: "Best for trying AMS or running a light monthly workload.",
-  },
-  {
-    slug: "growth" as const,
-    name: "Growth",
-    price: "$79",
-    credits: monthlyCreditsForPlan("growth"),
-    fit: "Best for an active small business using several agents each week.",
-  },
-  {
-    slug: "pro" as const,
-    name: "Pro",
-    price: "$149",
-    credits: monthlyCreditsForPlan("pro"),
-    fit: "Best for larger workloads and frequent agent use across the month.",
-  },
-]
-
 const REQUEST_OFFERS = [
   {
     id: "social-content-pack",
@@ -103,180 +80,130 @@ const REQUEST_OFFERS = [
   },
 ]
 
+const SAAS_PLANS = [
+  {
+    slug: "starter" as const,
+    name: "Starter",
+    price: "$29",
+    credits: monthlyCreditsForPlan("starter"),
+    fit: "Best for trying AMS or running a light monthly workload.",
+  },
+  {
+    slug: "growth" as const,
+    name: "Growth",
+    price: "$79",
+    credits: monthlyCreditsForPlan("growth"),
+    fit: "Best for an active small business using several tools each week.",
+  },
+  {
+    slug: "pro" as const,
+    name: "Pro",
+    price: "$149",
+    credits: monthlyCreditsForPlan("pro"),
+    fit: "Best for larger workloads and frequent use across the month.",
+  },
+]
+
 export const dynamic = "force-dynamic"
 
 export default async function PricingPage() {
   const subscriptionCheckoutLive = isSubscriptionCheckoutEnabled()
-  const auditCheckoutLive = await isQuickAuditRuntimeLaunchEnabled()
-  const topupCheckoutLive =
-    process.env.NEXT_PUBLIC_AMS_CREDIT_TOPUP_CHECKOUT_ENABLED?.trim().toLowerCase() === "true"
+  const auditCheckoutReady = await isQuickAuditRuntimeLaunchEnabled()
+
+  const topupCheckoutLive = process.env.NEXT_PUBLIC_AMS_CREDIT_TOPUP_CHECKOUT_ENABLED?.trim().toLowerCase() === "true"
 
   return (
     <>
       <AmsPublicHeader />
-      <main className="ams-public-page ams-public-page min-h-screen bg-background px-4 py-8 sm:px-6 lg:py-12">
-      <div className="mx-auto max-w-6xl space-y-12">
-        <header className="space-y-5">
-          <div className="max-w-3xl space-y-4">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Simple pricing</p>
-            <h1 className="text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">Choose the simplest way to start.</h1>
-            <p className="text-lg leading-8 text-muted-foreground">
-              The {SUBSCRIPTION_INCLUDED_AGENT_COUNT} Live agents are production-verified. Subscription checkout is {subscriptionCheckoutLive ? "available" : "paused"}. The $49 Quick Marketing Audit is a separate offer; its checkout is {auditCheckoutLive ? "available" : "paused, and no payment is accepted"}.
-            </p>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card className="border-primary/40 bg-primary/5">
-              <CardHeader>
-                <CardDescription>Ongoing AI agent access</CardDescription>
-                <CardTitle className="text-2xl">{SUBSCRIPTION_INCLUDED_AGENT_COUNT} Live agents from $29/month</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-sm leading-6 text-muted-foreground">
-                  One subscription gives you a shared monthly credit pool across every currently Live AMS subscription agent.
-                </p>
-                <Button asChild>
-                  <Link href="#plans">
-                    Compare plans
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardDescription>One-time service</CardDescription>
-                <CardTitle className="text-2xl">Quick Marketing Audit — $49</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-sm leading-6 text-muted-foreground">
-                  Review the intended $49 marketing audit deliverables: specific fixes, stronger copy, and a practical 7-day action plan. {auditCheckoutLive ? "Checkout is available." : "Checkout is paused; no payment is accepted."}
-                </p>
-                <Button asChild variant="outline">
-                  <Link href={QUICK_MARKETING_AUDIT.landingPath}>
-                    {auditCheckoutLive ? "Get the $49 Audit" : "Check audit availability"}
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 text-sm">
-            <span className="text-muted-foreground">Already a customer?</span>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/billing">
-                <CreditCard className="mr-2 h-4 w-4" />
-                Open account billing
-              </Link>
-            </Button>
-          </div>
-        </header>
-
-        {!subscriptionCheckoutLive || !auditCheckoutLive ? (
-          <Card className="border-amber-500/40 bg-amber-500/10">
-            <CardHeader>
-              <CardTitle>New paid checkout is currently paused</CardTitle>
-              <CardDescription>
-                {!subscriptionCheckoutLive && !auditCheckoutLive
-                  ? "New subscription and Quick Marketing Audit checkout are paused. No new payments are accepted."
-                  : !subscriptionCheckoutLive
-                    ? "New subscription checkout is paused. Existing customers can still manage their accounts."
-                    : "Quick Marketing Audit checkout is paused. No audit payment is accepted."}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-wrap gap-3">
-              {!subscriptionCheckoutLive ? <Button asChild variant="outline"><Link href="#plans">Review plan availability</Link></Button> : null}
-              {!auditCheckoutLive ? <Button asChild><Link href={QUICK_MARKETING_AUDIT.landingPath}>Check audit availability</Link></Button> : null}
-            </CardContent>
-          </Card>
-        ) : null}
-
-        <section className="space-y-6" id="plans">
-          <div className="space-y-3">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">Monthly plans</p>
-            <h2 className="text-3xl font-black tracking-tight sm:text-4xl">Same Live agents. Choose your monthly credit pool.</h2>
-            <p className="max-w-3xl leading-7 text-muted-foreground">
-              Every plan includes {SUBSCRIPTION_INCLUDED_AGENT_NAMES}. One completed generation from any included agent uses one shared credit.
-            </p>
-          </div>
-
-          <div className="grid gap-6 md:grid-cols-3">
-            {SAAS_PLANS.map((plan) => (
-              <Card key={plan.slug} className={plan.slug === "growth" ? "border-primary shadow-lg" : undefined}>
-                <CardHeader>
-                  <div className="flex items-center justify-between gap-3">
-                    <CardTitle className="text-2xl">{plan.name}</CardTitle>
-                    {plan.slug === "growth" ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">
-                        <Sparkles className="h-3.5 w-3.5" /> Popular
-                      </span>
-                    ) : null}
-                  </div>
-                  <CardDescription>{plan.fit}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-5">
-                  <div>
-                    <div className="text-4xl font-black">
-                      {plan.price}<span className="text-base font-normal text-muted-foreground">/month</span>
-                    </div>
-                    <p className="mt-2 text-sm font-medium">{plan.credits.toLocaleString()} shared credits / month</p>
-                  </div>
-                  <ul className="space-y-2 text-sm text-muted-foreground">
-                    <li>• All {SUBSCRIPTION_INCLUDED_AGENT_COUNT} Live subscription agents</li>
-                    <li>• One shared credit per completed generation</li>
-                    <li>• Human review and agent guardrails remain in effect</li>
-                    <li>• Stripe billing portal access</li>
-                  </ul>
-                  {subscriptionCheckoutLive ? (
-                    <BillingActionButton label={`Choose ${plan.name}`} endpoint="/api/billing/checkout" plan={plan.slug} />
-                  ) : (
-                    <div className="space-y-2">
-                      <Button type="button" disabled>Checkout paused</Button>
-                      <p className="text-xs text-muted-foreground">No payment can be started for this plan.</p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap gap-3">
-            <Button asChild variant="outline">
-              <Link href="/agents">
-                <Bot className="mr-2 h-4 w-4" />
-                Browse the Agent Store
-              </Link>
-            </Button>
-            <Button asChild variant="ghost">
-              <Link href="/billing">Existing customer billing</Link>
-            </Button>
-          </div>
-        </section>
-
-        <section className="space-y-5">
-          <div className="space-y-2">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">One-time option</p>
-            <h2 className="text-3xl font-black tracking-tight sm:text-4xl">{auditCheckoutLive ? "Not ready for a subscription? Start with the $49 Audit." : "Review the $49 Quick Marketing Audit offer."}</h2>
-          </div>
-          <Card className="border-primary/40 bg-primary/5">
-            <CardContent className="grid gap-6 p-6 lg:grid-cols-[1fr_auto] lg:items-center">
-              <div className="space-y-3">
-                <div className="text-3xl font-black">{QUICK_MARKETING_AUDIT.priceLabel}</div>
-                <p className="max-w-3xl leading-7 text-muted-foreground">
-                  Intended delivery target: {QUICK_MARKETING_AUDIT.deliveryWindow}. Intended deliverables: {QUICK_MARKETING_AUDIT.deliverables.join(", ")}. {auditCheckoutLive ? "Checkout is available." : "Checkout is paused; no payment is accepted."}
-                </p>
-              </div>
-              <Button asChild size="lg">
-                <Link href={QUICK_MARKETING_AUDIT.landingPath}>
-                  {auditCheckoutLive ? "Buy the $49 Audit" : "Check audit availability"}
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
+      <main id="main-content" tabIndex={-1} className="ams-public-page min-h-screen bg-background px-4 py-8 sm:px-6 lg:py-12">
+        <div className="mx-auto max-w-6xl space-y-12">
+          <header className="space-y-5">
+            <div className="max-w-3xl space-y-4">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Pricing</p>
+              <h1 className="text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">
+                Start with a $49 audit, or compare monthly plans.
+              </h1>
+              <p className="text-lg leading-8 text-muted-foreground">
+                The published offers are a one-time $49 marketing audit and monthly plans at $29, $79, and $149.{" "}
+                {!subscriptionCheckoutLive && "Online checkout is not open yet for new subscriptions. "}Existing customers can still manage billing.
+              </p>
+              <p>
+                <Link className="underline" href="/quick-marketing-audit">{auditCheckoutReady ? "Get the $49 Audit" : "Check audit availability"}</Link>
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              <span className="text-muted-foreground">Already a customer?</span>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/billing">Open account billing</Link>
               </Button>
-            </CardContent>
-          </Card>
-        </section>
+            </div>
+          </header>
+
+          <section className="space-y-6" id="plans">
+            <div className="space-y-3">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">Monthly plans</p>
+              <h2 className="text-3xl font-black tracking-tight sm:text-4xl">Same included tools. Choose your monthly credit pool.</h2>
+              <p className="max-w-3xl leading-7 text-muted-foreground">
+                Every plan includes {SUBSCRIPTION_INCLUDED_AGENT_NAMES}. One completed generation uses one shared credit.
+              </p>
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-3">
+              {SAAS_PLANS.map((plan) => (
+                <Card key={plan.slug} className={plan.slug === "growth" ? "border-primary shadow-lg" : undefined}>
+                  <CardHeader>
+                    <CardTitle className="text-2xl">{plan.name}</CardTitle>
+                    <CardDescription>{plan.fit}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-5">
+                    <div>
+                      <div className="text-4xl font-black">
+                        {plan.price}
+                        <span className="text-base font-normal text-muted-foreground">/month</span>
+                      </div>
+                      <p className="mt-2 text-sm font-medium">{plan.credits.toLocaleString()} shared credits / month</p>
+                    </div>
+                    <ul className="space-y-2 text-sm text-muted-foreground">
+                      <li>All {SUBSCRIPTION_INCLUDED_AGENT_COUNT} live marketing tools</li>
+                      <li>One shared credit per completed generation</li>
+                      <li>You review the work before it is used</li>
+                    </ul>
+                    {subscriptionCheckoutLive ? (
+                      <BillingActionButton label={`Choose ${plan.name}`} endpoint="/api/billing/checkout" plan={plan.slug} />
+                    ) : (
+                      <Button asChild className="w-full">
+                        <Link href="/contact">Get in touch</Link>
+                      </Button>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+
+          <section className="space-y-5">
+            <div className="space-y-2">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">One-time option</p>
+              <h2 className="text-3xl font-black tracking-tight sm:text-4xl">Not ready for a monthly plan? Start with the $49 audit.</h2>
+            </div>
+            <Card className="border-primary/40 bg-primary/5">
+              <CardContent className="grid gap-6 p-6 lg:grid-cols-[1fr_auto] lg:items-center">
+                <div className="space-y-3">
+                  <div className="text-3xl font-black">{QUICK_MARKETING_AUDIT.priceLabel}</div>
+                  <p className="max-w-3xl leading-7 text-muted-foreground">
+                    Delivery target: {QUICK_MARKETING_AUDIT.deliveryWindow}. You receive {QUICK_MARKETING_AUDIT.deliverables.join(", ")}.
+                    {auditCheckoutReady ? " Checkout is available." : " Checkout is currently paused while fulfillment is re-verified. No payment is accepted until verification is complete."}
+                  </p>
+                </div>
+                <Button asChild size="lg">
+                  <Link href={QUICK_MARKETING_AUDIT.landingPath}>
+                    {auditCheckoutReady ? "Buy the $49 Audit" : "Check audit availability"}
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
+          </section>
 
         <section className="space-y-5">
           <div className="space-y-2">
@@ -338,16 +265,20 @@ export default async function PricingPage() {
                   ))}
                 </div>
                 <p>
-                  Monthly plan credits are used first. {topupCheckoutLive
-                    ? "New credit top-ups are available for eligible subscribers through web billing."
-                    : "New credit top-up purchases are paused during AMS prelaunch. No top-up payment is accepted."} Credit purchases are not offered inside the Android app.
+                  Monthly plan credits are used first. {topupCheckoutLive ? "Eligible subscribers can purchase credit top-ups through web billing." : "New credit top-up purchases are paused. No top-up payment is accepted."} Credit purchases are not offered inside the Android app.
                 </p>
               </div>
             </div>
           </details>
         </section>
-      </div>
-    </main>
+          <p className="text-sm leading-6 text-muted-foreground">
+            Questions about pricing:{" "}
+            <a className="underline underline-offset-4" href={AMS_PUBLIC_EMAIL_HREF}>
+              {AMS_PUBLIC_EMAIL}
+            </a>
+          </p>
+        </div>
+      </main>
       <AmsPublicFooter />
     </>
   )

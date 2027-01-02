@@ -1,12 +1,14 @@
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
 
-const title = "Start with AMS | Aspect Marketing Solutions"
+const title = "Contact | Aspect Marketing Solutions"
 const description =
-  "Choose the fastest verified way to start with Aspect Marketing Solutions: the $49 Quick Marketing Audit, seven Live AI agents, or the AMS Agent Store."
+  "Contact Aspect Marketing Solutions to book a $49 marketing audit or ask a question. Founder-led help from Edmonton, Kentucky."
 const url = "https://www.aspectmarketingsolutions.app/contact"
 
 export const metadata: Metadata = {
+  title,
+  description,
   alternates: { canonical: url },
   openGraph: {
     type: "website",
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
     description,
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title,
     description,
   },

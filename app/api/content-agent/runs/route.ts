@@ -1,3 +1,5 @@
+import { mobilePrincipal } from "@/lib/server/mobile-owner"
+import { mobileBrief } from "@/lib/server/mobile-agents"
 import { NextRequest, NextResponse } from "next/server"
 
 import {
@@ -49,7 +51,9 @@ type ContentAgentRouteDependencies = {
 }
 
 const defaultDependencies: ContentAgentRouteDependencies = {
-  authorize: authorizeCustomerApiRequest,
+  authorize: request => request.headers.has("x-ams-mobile-session")
+    ? mobilePrincipal(request)
+    : authorizeCustomerApiRequest(request),
   getEntitlements: getEntitlementSnapshot,
   hasAgentAccess: snapshotHasAgentAccess,
   rateLimit: consumeDistributedAiRateLimit,
@@ -565,7 +569,10 @@ async function handlePost(request: NextRequest, dependencies: ContentAgentRouteD
     )
   }
 
-  const parsedInput = contentAgentInputSchema.safeParse(await request.json().catch(() => null))
+  const body = await request.json().catch(() => null)
+  const parsedInput = contentAgentInputSchema.safeParse(
+    request.headers.has("x-ams-mobile-session") ? mobileBrief(body) : body,
+  )
   if (!parsedInput.success) {
     return safeError(
       "INVALID_CONTENT_INPUT",
@@ -776,7 +783,7 @@ async function handlePost(request: NextRequest, dependencies: ContentAgentRouteD
 
   let providerOutput: ContentAgentOutput
   try {
-    const rawOutput = await dependencies.runProvider(parsedInput.data)
+    const rawOutput = await dependencies.runProvider(parsedInput.data, principal.subject)
     const parsedOutput = contentAgentOutputSchema.safeParse(rawOutput)
     if (!parsedOutput.success) {
       return refundAndFail({

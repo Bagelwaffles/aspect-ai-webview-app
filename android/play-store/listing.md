@@ -37,7 +37,7 @@ Business
 AI business tools, business automation, marketing operations, SaaS companion, platform status
 
 ## Support contact
-kimberleyaversbiz@gmail.com
+kimberley@aspectmarketingsolutions.app
 
 ## Privacy policy
 https://www.aspectmarketingsolutions.app/privacy

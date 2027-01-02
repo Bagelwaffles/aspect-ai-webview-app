@@ -26,7 +26,7 @@ import java.util.Locale;
 public final class MainActivity extends Activity {
     private static final String HEALTH_URL = "https://www.aspectmarketingsolutions.app/api/health";
     private static final String PRIVACY_URL = "https://www.aspectmarketingsolutions.app/privacy";
-    private static final String SUPPORT_EMAIL = "kimberleyaversbiz@gmail.com";
+    private static final String SUPPORT_EMAIL = "kimberley@aspectmarketingsolutions.app";
 
     private static final int COLOR_BACKGROUND = Color.rgb(8, 9, 13);
     private static final int COLOR_PANEL = Color.rgb(17, 19, 26);
