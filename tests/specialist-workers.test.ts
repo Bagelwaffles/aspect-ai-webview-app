@@ -1,8 +1,11 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
+import { readFileSync } from "node:fs"
+
 import { SPECIALISTS, SPECIALIST_IDS } from "../lib/specialists/catalog"
 import {
+  commanderPaymentsCheck,
   commanderPaymentsPaused,
   getCommanderSnapshot,
   runSpecialist,
@@ -37,6 +40,49 @@ test("payments stay paused unless a checkout flag is explicitly opened", () => {
     }),
     false,
   )
+})
+
+test("commander payments card is PAUSED only when checkout is verifiably closed", async () => {
+  const paused = commanderPaymentsCheck(pausedEnv)
+  assert.equal(paused.status, "PAUSED")
+  assert.equal(paused.paused, true)
+  assert.equal(paused.checkoutClosed, true)
+
+  const active = commanderPaymentsCheck({
+    ...pausedEnv,
+    NEXT_PUBLIC_AMS_SUBSCRIPTION_CHECKOUT_ENABLED: "true",
+  })
+  assert.equal(active.status, "ACTIVE")
+  assert.equal(active.paused, false)
+  assert.equal(active.checkoutClosed, false)
+
+  const liveStripe = commanderPaymentsCheck({
+    ...pausedEnv,
+    STRIPE_SECRET_KEY: "sk_live_example",
+  })
+  assert.equal(liveStripe.status, "UNKNOWN")
+  assert.equal(liveStripe.paused, false)
+  assert.equal(liveStripe.stripeMode, "live")
+
+  const pausedSnapshot = await getCommanderSnapshot({ env: pausedEnv })
+  assert.equal(pausedSnapshot.paymentsStatus, "PAUSED")
+  assert.equal(pausedSnapshot.paymentsPaused, true)
+
+  const activeSnapshot = await getCommanderSnapshot({
+    env: {
+      ...pausedEnv,
+      NEXT_PUBLIC_AMS_QUICK_AUDIT_CHECKOUT_ENABLED: "true",
+    },
+  })
+  assert.equal(activeSnapshot.paymentsStatus, "ACTIVE")
+  assert.equal(activeSnapshot.paymentsPaused, false)
+})
+
+test("commander dashboard payments card uses the live payments check", () => {
+  const page = readFileSync(new URL("../app/dashboard/commander/page.tsx", import.meta.url), "utf8")
+  assert.match(page, /snapshot\.paymentsStatus/)
+  assert.match(page, /snapshot\.paymentsReason/)
+  assert.doesNotMatch(page, /<strong className=\{styles\.good\}>PAUSED<\/strong>/)
 })
 
 test("each specialist returns an honest dashboard report without enabling payments", async () => {

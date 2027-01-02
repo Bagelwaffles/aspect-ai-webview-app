@@ -14,6 +14,10 @@ function connectionClass(state: string) {
   return state === "connected" ? styles.good : styles.warn
 }
 
+function paymentsClass(status: string) {
+  return status === "PAUSED" ? styles.good : styles.warn
+}
+
 export default async function CommanderDashboardPage() {
   const cookieStore = await cookies()
   const adminAccess = cookieStore.get("ams_internal_admin_access")?.value
@@ -47,8 +51,8 @@ export default async function CommanderDashboardPage() {
         <div className={styles.sideNote}>
           <ShieldCheck size={18} />
           <div>
-            <strong>Payments stay paused</strong>
-            <span>These workers report status. They do not open checkout or take payment.</span>
+            <strong>Payments {snapshot.paymentsStatus.toLowerCase()}</strong>
+            <span>{snapshot.paymentsReason} These workers report status. They do not open checkout or take payment.</span>
           </div>
         </div>
       </aside>
@@ -94,8 +98,8 @@ export default async function CommanderDashboardPage() {
             </article>
             <article>
               <span>PAYMENTS</span>
-              <strong className={styles.good}>PAUSED</strong>
-              <small>Checkout stays closed until the business license is in place.</small>
+              <strong className={paymentsClass(snapshot.paymentsStatus)}>{snapshot.paymentsStatus}</strong>
+              <small>{snapshot.paymentsReason}</small>
             </article>
             <article>
               <span>COMMANDER</span>

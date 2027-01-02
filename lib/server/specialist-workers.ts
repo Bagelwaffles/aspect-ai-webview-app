@@ -28,6 +28,16 @@ import {
 } from "@/lib/server/youtube-owner-connection"
 
 export type ConnectionState = "connected" | "not_connected"
+export type PaymentsCardStatus = "PAUSED" | "ACTIVE" | "UNKNOWN"
+export type StripeMode = "live" | "test" | "unknown" | "missing"
+
+export type CommanderPaymentsCheck = {
+  status: PaymentsCardStatus
+  paused: boolean
+  checkoutClosed: boolean
+  stripeMode: StripeMode
+  reason: string
+}
 
 export type SpecialistReport = {
   id: SpecialistId
@@ -41,13 +51,16 @@ export type SpecialistReport = {
   status: "ok" | "degraded" | "not_connected" | "paused"
   summary: string
   details: string[]
-  paymentsPaused: true
+  paymentsPaused: boolean
   checkedAt: string
 }
 
 export type CommanderSnapshot = {
   commander: "Aspect Overmind"
-  paymentsPaused: true
+  paymentsPaused: boolean
+  paymentsStatus: PaymentsCardStatus
+  paymentsReason: string
+  stripeMode: StripeMode
   checkedAt: string
   dashboardConnections: {
     connected: number
@@ -74,6 +87,66 @@ function checkoutPaused(env: NodeJS.ProcessEnv) {
   )
 }
 
+function stripeModeFromEnv(env: NodeJS.ProcessEnv): StripeMode {
+  const key =
+    env.STRIPE_SECRET_KEY?.trim() ||
+    env.AMS_STRIPE_QUICK_AUDIT_LIVE_SECRET_KEY?.trim() ||
+    env.AMS_STRIPE_QUICK_AUDIT_SECRET_KEY?.trim() ||
+    ""
+  if (!key) return "missing"
+  if (key.startsWith("sk_live_") || key.startsWith("rk_live_")) return "live"
+  if (key.startsWith("sk_test_") || key.startsWith("rk_test_")) return "test"
+  return "unknown"
+}
+
+export function commanderPaymentsCheck(
+  env: NodeJS.ProcessEnv = process.env,
+): CommanderPaymentsCheck {
+  const checkoutClosed = checkoutPaused(env)
+  const stripeMode = stripeModeFromEnv(env)
+
+  if (!checkoutClosed) {
+    return {
+      status: "ACTIVE",
+      paused: false,
+      checkoutClosed: false,
+      stripeMode,
+      reason: "A paid checkout flag is open. Payments are not paused.",
+    }
+  }
+
+  if (stripeMode === "live") {
+    return {
+      status: "UNKNOWN",
+      paused: false,
+      checkoutClosed: true,
+      stripeMode,
+      reason: "Checkout flags are closed, but Stripe is in live mode.",
+    }
+  }
+
+  if (stripeMode === "unknown") {
+    return {
+      status: "UNKNOWN",
+      paused: false,
+      checkoutClosed: true,
+      stripeMode,
+      reason: "Checkout flags are closed, but Stripe mode could not be verified.",
+    }
+  }
+
+  return {
+    status: "PAUSED",
+    paused: true,
+    checkoutClosed: true,
+    stripeMode,
+    reason:
+      stripeMode === "test"
+        ? "Checkout flags are closed and Stripe is in test mode."
+        : "Checkout flags are closed and Stripe is not configured.",
+  }
+}
+
 function report(
   definition: SpecialistDefinition,
   now: Date,
@@ -87,7 +160,7 @@ function report(
     | "reusedAutomations"
     | "paymentsPaused"
     | "checkedAt"
-  >,
+  > & { paymentsPaused?: boolean },
 ): SpecialistReport {
   return {
     id: definition.id,
@@ -96,9 +169,9 @@ function report(
     job: definition.job,
     reusedAgents: definition.reusedAgents,
     reusedAutomations: definition.reusedAutomations,
-    paymentsPaused: true,
-    checkedAt: now.toISOString(),
     ...fields,
+    paymentsPaused: fields.paymentsPaused ?? commanderPaymentsCheck().paused,
+    checkedAt: now.toISOString(),
   }
 }
 
@@ -427,9 +500,11 @@ export async function runSpecialist(
     env: options.env ?? process.env,
     now: options.now ?? (() => new Date()),
   }
+  const payments = commanderPaymentsCheck(context.env)
 
   try {
-    return await runners[id](definition, context)
+    const result = await runners[id](definition, context)
+    return { ...result, paymentsPaused: payments.paused }
   } catch (error) {
     return report(definition, context.now(), {
       dashboardConnection: "not_connected",
@@ -437,6 +512,7 @@ export async function runSpecialist(
       status: "not_connected",
       summary: "This specialist worker failed before it could finish its check.",
       details: [error instanceof Error ? error.message : "Unknown worker error"],
+      paymentsPaused: payments.paused,
     })
   }
 }
@@ -451,9 +527,14 @@ export async function getCommanderSnapshot(
     (specialist) => specialist.dashboardConnection === "connected",
   ).length
 
+  const payments = commanderPaymentsCheck(options.env ?? process.env)
+
   return {
     commander: "Aspect Overmind",
-    paymentsPaused: true,
+    paymentsPaused: payments.paused,
+    paymentsStatus: payments.status,
+    paymentsReason: payments.reason,
+    stripeMode: payments.stripeMode,
     checkedAt: (options.now ?? (() => new Date()))().toISOString(),
     dashboardConnections: { connected, total: 8 },
     specialists,
@@ -461,7 +542,7 @@ export async function getCommanderSnapshot(
 }
 
 export function commanderPaymentsPaused(env: NodeJS.ProcessEnv = process.env) {
-  return checkoutPaused(env)
+  return commanderPaymentsCheck(env).paused
 }
 
 export function customerAuthReady() {
