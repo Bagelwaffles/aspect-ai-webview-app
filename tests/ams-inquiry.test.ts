@@ -100,3 +100,9 @@ test("the public pages retain a no-login path, both email options and the fixed 
   }
   assert.doesNotMatch(form, /Send message|message sent|fetch\(|localStorage|sessionStorage/i)
 })
+
+test("public mail links can shrink within narrow footer grid columns", () => {
+  const css = readFileSync("app/globals.css", "utf8")
+  const mailRule = css.split('.ams-public-footer a[href^="mailto:"] {')[1]?.split("}")[0]
+  assert.match(mailRule ?? "", /overflow-wrap:\s*anywhere/)
+})

@@ -173,7 +173,7 @@
 /* AMS public-site design system — scoped so operator/dashboard tooling is unaffected. */
 .ams-public-page a[href^="mailto:"],
 .ams-public-footer a[href^="mailto:"] {
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .ams-public-page {
