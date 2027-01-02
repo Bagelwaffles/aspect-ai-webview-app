@@ -15,3 +15,17 @@ The native app uses the Android credential picker and Google ID library. The pho
 The seven AMS workflows use the existing Content Agent draft service and its plan, credit and rate limits. Other catalog entries are informational. ChatGPT Dots and third-party services have no control adapter here.
 
 Run backend tests with `node --import tsx --test tests/mobile-owner.test.ts`. The tests use synthetic identities and a memory store.
+
+## Specialist activity (disabled until configured)
+
+This separate owner view reads GET /api/mobile/activity while visible. It does not infer specialist tasks from the seven customer workflows. A missing report means unknown. The client polls 15 seconds after each response, backs off to 30 and 60 seconds on failure, and ignores late replies after leaving. Reports become stale after 90 seconds. The latest task summary expires from Redis after 24 hours.
+
+No ChatGPT Dot events are available directly in this repo. Only enable AMS_ACTIVITY_ENABLED=true in an approved isolated environment after configuring mobile access and a trusted reporting integration. For each source, configure a different AMS_REPORT_<ID>_SHA256 on the server with the lowercase hex SHA-256 of its random 32-byte base64url bearer token (hash the encoded string). Uppercase IDs are ENGINEERING, COMPLIANCE, REVENUE, GROWTH, SUPPORT, FINANCE, CREATOR, MERCH. Keep every raw token solely in its corresponding reporting service, never in prompts or Android. Separate environments must have distinct keys.
+
+From the trusted runner, PUT /api/mobile/activity with Authorization Bearer, application/json, Content-Length up to 2048 bytes and exactly these four fields:
+
+    { "agent": "creator", "state": "working", "task": "Reviewing draft captions", "at": 1798761600000 }
+
+Use the actual event time in Unix milliseconds. Send an update on state change and a fresh report every 30 seconds only while directly observing that state. States are working, blocked, approval, idle, completed and failed. Use non-sensitive task labels up to 140 characters. Never include credentials, customer data, prompt text or output. Reports older than 60 seconds or ahead by more than 5 seconds are rejected. Duplicate and older writes return 409. No event source or key is provisioned by this change.
+
+Test with node --import tsx --test tests/commander-activity.test.ts. Before release check empty, active, stale, offline, locked and expired sessions on the paired preview device. Verify mismatched reporters cannot write other IDs and old events cannot overwrite newer ones. Confirm a matching task in each actual specialist before treating the display as operational.

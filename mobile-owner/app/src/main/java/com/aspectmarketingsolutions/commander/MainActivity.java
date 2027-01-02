@@ -60,6 +60,7 @@ public final class MainActivity extends Activity {
         params.topMargin=dp(gap);column.addView(v,params);return v;
     }
     void title(String s){
+        stopActivityFeed();
         column.removeAllViews();
         label("AMS    /    COMMANDER",13,SKY,true,2).setLetterSpacing(.14f);
         label(s,32,WHITE,true,20).setAccessibilityHeading(true);
@@ -162,6 +163,7 @@ public final class MainActivity extends Activity {
         super.onStop();
     }
     @Override protected void onDestroy(){
+        stopActivityFeed();
         generation++;timer.removeCallbacksAndMessages(null);
         if(chooser!=null)chooser.cancel();
         if(pending!=null)pending.cancel();
@@ -275,11 +277,140 @@ public final class MainActivity extends Activity {
             });
         }).start();
     }
+    private final android.os.Handler feedHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private int feedVersion;
+    private final String[] ids = {"engineering","compliance","revenue","growth","support","finance","creator","merch"};
+    private final String[] names = {
+        "Engineering & Release", "Google & Platform Compliance", "Revenue & Funnel",
+        "Growth & Competitive Intelligence", "Customer Experience & Support",
+        "Finance & Unit Economics", "Creator Automation", "Merch & Commerce"
+    };
+
+    private void stopActivityFeed() {
+        feedVersion++;
+        feedHandler.removeCallbacksAndMessages(null);
+    }
+
+    private boolean watching(int version) {
+        return version == feedVersion && !stopped && unlocked && !session.isEmpty()
+            && !isDestroyed() && !isFinishing();
+    }
+
+    private void activityFeed() {
+        title("Specialist activity");
+        final int version = feedVersion;
+        TextView summary = label("Checking reports…", 17, SKY, true, 14);
+        note("Checks every 15 seconds while open. Reports expire after 90 seconds.");
+        action("Back to workspace", false, this::home);
+        TextView[] cards = new TextView[ids.length];
+        for (int i = 0; i < ids.length; i++) {
+            TextView card = label(names[i] + "\nChecking…", 16, MUTED, false, 12);
+            card.setPadding(dp(16), dp(14), dp(16), dp(14));
+            card.setLineSpacing(dp(3), 1);
+            GradientDrawable panel = new GradientDrawable();
+            panel.setColor(0xff13243a);
+            panel.setCornerRadius(dp(16));
+            card.setBackground(panel);
+            cards[i] = card;
+        }
+        action("Sign out", false, this::signOut);
+        pollActivity(version, summary, cards, 0);
+    }
+
+    private void pollActivity(int version, TextView summary, TextView[] cards, int failures) {
+        if (!watching(version)) return;
+        String token = session;
+        new Thread(() -> {
+            HttpsURLConnection http = null;
+            int code = 0;
+            JSONArray records = null;
+            try {
+                http = (HttpsURLConnection)new URL(BASE + "/api/mobile/activity").openConnection();
+                http.setInstanceFollowRedirects(false);
+                http.setUseCaches(false);
+                http.setConnectTimeout(5000);
+                http.setReadTimeout(6000);
+                http.setRequestProperty("X-AMS-Mobile-Session", token);
+                code = http.getResponseCode();
+                if (code == 200) {
+                    try (InputStream in = http.getInputStream()) {
+                        JSONObject response = new JSONObject(new String(in.readNBytes(16384), StandardCharsets.UTF_8));
+                        records = response.getJSONArray("reports");
+                    }
+                }
+            } catch (Exception ignored) {
+                // A failed read must never look like an idle specialist.
+            } finally {
+                if (http != null) http.disconnect();
+            }
+            final int status = code;
+            final JSONArray rows = records;
+            runOnUiThread(() -> {
+                if (!watching(version)) return;
+                if (status == 401 || status == 403) {
+                    login("Please sign in again.");
+                    return;
+                }
+                boolean ok = rows != null && rows.length() == ids.length;
+                int retry = ok ? 0 : Math.min(2, failures + 1);
+                int delay = 15 << retry;
+                long received = android.os.SystemClock.elapsedRealtime();
+                Runnable render = new Runnable() {
+                    public void run() {
+                        if (!watching(version)) return;
+                        long elapsed = android.os.SystemClock.elapsedRealtime() - received;
+                        int fresh = 0, active = 0;
+                        for (int i = 0; i < ids.length; i++) {
+                            JSONObject row = ok ? rows.optJSONObject(i) : null;
+                            boolean known = row != null && ids[i].equals(row.optString("agent"))
+                                && row.optLong("age", -1) >= 0 && row.optLong("age") < 86400000;
+                            long age = known ? row.optLong("age") + elapsed : 0;
+                            String state = known ? row.optString("state") : "unknown";
+                            String tag = switch (state) {
+                                case "working" -> "Working";
+                                case "approval" -> "Needs approval";
+                                case "blocked" -> "Blocked";
+                                case "failed" -> "Failed";
+                                case "idle" -> "Idle";
+                                case "completed" -> "Completed";
+                                case "stale" -> "Last report";
+                                default -> ok ? "No report" : "Feed unavailable";
+                            };
+                            boolean current = known && age < 90000 && !tag.equals("Last report") && !tag.equals("No report");
+                            boolean working = current && state.equals("working");
+                            if (current) fresh++;
+                            if (working) active++;
+                            int color = !current ? MUTED : working ? LIME :
+                                (state.equals("approval") || state.equals("blocked") || state.equals("failed")) ? 0xffffba76 : SKY;
+                            String detail = known ? "\n" + row.optString("task") + "\n" +
+                                (age < 60000 ? age / 1000 + "s" : age / 60000 + "m") + " ago" : "";
+                            String line = names[i] + "\n●  " + (known && !current ? "Stale" : tag) + detail;
+                            TextView card = cards[i];
+                            card.setTextColor(color);
+                            if (!line.contentEquals(card.getText())) card.setText(line);
+                        }
+                        summary.setText(ok ? active + " working   /   " + fresh + " of 8 current" :
+                            "Feed unavailable • retry in " + delay + "s");
+                        if (ok) feedHandler.postDelayed(this, 1000);
+                    }
+                };
+                feedHandler.removeCallbacksAndMessages(null);
+                render.run();
+                if (ok) {
+                    summary.setAlpha(.55f);
+                    summary.animate().alpha(1f).setDuration(450).start();
+                }
+                feedHandler.postDelayed(() -> pollActivity(version, summary, cards, retry), delay * 1000L);
+            });
+        }).start();
+    }
+
     void home(){
         request(CATALOG,"GET",null,null,data->{
             title("Your agents");
             label(data.optString("plan")+"   /   "+data.optInt("credits")+" credits",18,LIME,true,12);
-            action("Recent drafts",true,this::history);
+            action("Specialist activity  •  8",true,this::activityFeed);
+            action("Recent drafts",false,this::history);
             boolean ready=data.optBoolean("entitled")&&data.optBoolean("configured")&&data.optInt("credits")>0;
             if(!ready)note("Runs unavailable. Check plan access, available credits and provider configuration.");
             JSONArray agents=data.optJSONArray("agents");
