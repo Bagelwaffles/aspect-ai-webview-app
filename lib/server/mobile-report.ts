@@ -24,7 +24,7 @@ export function authorizedAgent(header: string | null, keys: Record<string, stri
   const matches = specialists.filter(id => {
     const expected = keys["AMS_REPORT_" + id.toUpperCase() + "_SHA256"]
     return expected && /^[a-f0-9]{64}$/.test(expected) &&
-      timingSafeEqual(Buffer.from(expected), Buffer.from(hash))
+      timingSafeEqual(new TextEncoder().encode(expected), new TextEncoder().encode(hash))
   })
   return matches.length === 1 ? matches[0] : null
 }
