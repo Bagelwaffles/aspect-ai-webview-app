@@ -24,7 +24,7 @@ async function fixture() {
   }
   const api = mobileOwner(config,vault,async () => publicKey)
   const { nonce, deviceFingerprint } = await api.challenge()
-  assert.equal(deviceFingerprint, createHash("sha256").update(nonce).update(Buffer.from(config.device, "base64")).digest("base64url"))
+  assert.equal(deviceFingerprint, createHash("sha256").update(nonce).update(Uint8Array.from(Buffer.from(config.device, "base64"))).digest("base64url"))
   async function issue(extra: Record<string,unknown> = {}) {
     return new SignJWT({ nonce, sub:"owner", iss:"https://accounts.google.com", exp:Math.floor(Date.now()/1000)+60,
       email:config.email, email_verified:true, aud:config.audience, azp:config.presenter, ...extra })

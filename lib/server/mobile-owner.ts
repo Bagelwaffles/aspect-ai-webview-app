@@ -35,7 +35,7 @@ export function mobileOwner(config: Config, vault: Vault, keys: JWTVerifyGetKey 
     async challenge() {
       const { spki } = enrollment(config.device)
       const nonce = random()
-      const fingerprint = createHash("sha256").update(nonce).update(spki).digest("base64url")
+      const fingerprint = createHash("sha256").update(nonce).update(Uint8Array.from(spki)).digest("base64url")
       await vault.put(key("nonce", nonce), "pending", 180)
       return { nonce, clientId: config.audience, deviceFingerprint: fingerprint }
     },
