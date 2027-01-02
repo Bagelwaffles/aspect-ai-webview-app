@@ -17,35 +17,38 @@ import {
 export const metadata: Metadata = {
   title: "Contact | Aspect Marketing Solutions",
   description:
-    "Contact Aspect Marketing Solutions to book a $49 marketing audit or ask a question. Checkout is currently paused while fulfillment is re-verified.",
+    "Contact Aspect Marketing Solutions with a question about the $49 marketing audit or a business need. Checkout is currently paused while fulfillment is re-verified.",
 }
 
 const [emailLocal, emailDomain] = AMS_PUBLIC_EMAIL.split("@")
 
 export const dynamic = "force-dynamic"
 
-export default async function ContactPage() {
+type ContactPageProps = { searchParams?: Promise<{ topic?: string | string[] }> }
+
+export default async function ContactPage({ searchParams }: ContactPageProps) {
+  const audit = (await searchParams)?.topic === "audit"
   const auditReady = await isQuickAuditRuntimeLaunchEnabled()
   const plansReady = isSubscriptionCheckoutEnabled()
   return (
     <>
       <AmsPublicHeader />
-      <main id="main-content" tabIndex={-1} className="ams-public-page min-h-screen px-5 py-12 sm:px-8 lg:py-20">
-        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="space-y-5">
+      <main id="main-content" tabIndex={-1} className="ams-public-page min-h-screen px-5 py-6 sm:px-8 lg:py-16">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="min-w-0 space-y-4">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">Contact</p>
-            <h1 className="text-4xl font-black tracking-tight sm:text-5xl">Book the audit or ask a question.</h1>
+            <h1 className="text-4xl font-black tracking-tight sm:text-5xl">{audit ? "Ask about the $49 audit." : "What would you like to finish?"}</h1>
             <p className="text-lg leading-8 text-muted-foreground">
-              Tell us about the business and what is not bringing in customers. {AMS_FOUNDER_NAME} reads these messages directly from {AMS_FOUNDER_LOCATION}.
+              Tell us what you sell, who it’s for and where you’re stuck. A sentence or two is enough.
             </p>
             <div className="space-y-3 rounded-2xl border border-border/70 bg-card p-6">
               <p className="text-sm uppercase tracking-[0.16em] text-muted-foreground">Email</p>
-              <a className="block max-w-full text-xl font-semibold text-foreground underline underline-offset-4" href={AMS_PUBLIC_EMAIL_HREF}>
+              <a className="block max-w-full text-lg font-semibold text-foreground [overflow-wrap:anywhere] underline underline-offset-4" href={AMS_PUBLIC_EMAIL_HREF}>
                 {emailLocal}@<wbr />
                 {emailDomain}
               </a>
               <p className="text-sm leading-6 text-muted-foreground">
-                Prefer email? Use the address above, or{" "}
+                Write directly to {AMS_FOUNDER_NAME} in {AMS_FOUNDER_LOCATION}.{" "}
                 <a className="underline underline-offset-4" href={AMS_AUDIT_MAILTO}>
                   Email us about the $49 audit
                 </a>
@@ -53,7 +56,7 @@ export default async function ContactPage() {
               </p>
             </div>
             <p className="text-sm leading-6 text-muted-foreground">
-              {!auditReady && "Checkout is currently paused while fulfillment is re-verified. No payment is accepted until verification is complete. "}Sending this form does not take a payment. Please leave out passwords and payment details.
+              {!auditReady && "Checkout is currently paused while fulfillment is re-verified. No payment is accepted until verification is complete. "}An inquiry does not reserve a service. Leave out passwords and payment details.
             </p>
             <p>
               <Link className="underline" href="/pricing">Compare plans</Link>
@@ -63,12 +66,12 @@ export default async function ContactPage() {
               {auditReady ? "Review the $49 Quick Marketing Audit" : "Check audit availability"}
             </Link>
           </div>
-          <div className="rounded-3xl border border-border/70 bg-card p-6 sm:p-8">
-            <h2 className="text-2xl font-bold">Send a message</h2>
+          <div className="min-w-0 rounded-3xl border border-border/70 bg-card p-4 sm:p-8">
+            <h2 className="text-2xl font-bold">Write your inquiry</h2>
             <p className="mt-2 mb-6 text-sm leading-6 text-muted-foreground">
-              The form opens your email app with the message addressed to AMS. No paid form service is required.
+              Open a draft and press Send in your email app. If you use webmail, choose “Prepare for copy” and paste your message into a new email.
             </p>
-            <AmsContactForm />
+            <AmsContactForm key={audit ? "audit" : "general"} audit={audit} />
           </div>
         </div>
       </main>

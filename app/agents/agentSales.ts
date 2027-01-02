@@ -55,13 +55,13 @@ export function getAgentSalesOffer(
   if (agent.slug === "marketing-audit-agent") {
     return {
       mode: "one-time",
-      label: auditCheckoutLive ? "Public paid service" : "Book by contacting AMS",
+      label: auditCheckoutLive ? "Public paid service" : "Inquiries welcome",
       price: "$49 one-time",
       detail: auditCheckoutLive
         ? "The existing Quick Marketing Audit offer is available through the AMS checkout and fulfillment path."
         : "Ask AMS about the $49 Quick Marketing Audit. Checkout is paused and no payment is accepted.",
-      primaryLabel: auditCheckoutLive ? "Buy the $49 audit" : "Book your $49 marketing audit",
-      primaryHref: auditCheckoutLive ? "/quick-marketing-audit" : "/contact",
+      primaryLabel: auditCheckoutLive ? "Buy the $49 audit" : "Ask about the $49 audit",
+      primaryHref: auditCheckoutLive ? "/quick-marketing-audit" : "/contact?topic=audit",
       secondaryLabel: "See all pricing",
       secondaryHref: "/pricing",
       ...video,

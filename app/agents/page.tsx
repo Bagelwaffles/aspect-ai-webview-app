@@ -47,7 +47,7 @@ export default function AgentsPage() {
             </p>
             <div className="flex flex-wrap gap-3">
               <Link className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground" href="/quick-marketing-audit">
-                Book your $49 marketing audit
+                Review the $49 marketing audit
               </Link>
               <Link className="inline-flex min-h-11 items-center rounded-full border px-5 font-semibold" href="/pricing">
                 Compare plans

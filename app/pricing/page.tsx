@@ -191,9 +191,17 @@ export default async function PricingPage() {
                 <div className="space-y-3">
                   <div className="text-3xl font-black">{QUICK_MARKETING_AUDIT.priceLabel}</div>
                   <p className="max-w-3xl leading-7 text-muted-foreground">
-                    Delivery target: {QUICK_MARKETING_AUDIT.deliveryWindow}. You receive {QUICK_MARKETING_AUDIT.deliverables.join(", ")}.
+                    {auditCheckoutReady
+                      ? <>Delivery target of {QUICK_MARKETING_AUDIT.deliveryWindow}. You receive </>
+                      : "The planned audit includes "}
+                    {QUICK_MARKETING_AUDIT.deliverables.join(", ")}.
                     {auditCheckoutReady ? " Checkout is available." : " Checkout is currently paused while fulfillment is re-verified. No payment is accepted until verification is complete."}
                   </p>
+                  {!auditCheckoutReady && (
+                    <Link className="inline-flex min-h-11 items-center underline" href="/contact?topic=audit">
+                      Ask about the $49 audit
+                    </Link>
+                  )}
                 </div>
                 <Button asChild size="lg">
                   <Link href={QUICK_MARKETING_AUDIT.landingPath}>

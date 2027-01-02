@@ -85,9 +85,9 @@ test("new paid offers stay closed by default and send visitors to contact until 
   assert.equal(subscription.primaryHref, "/contact")
 
   const audit = getAgentSalesOffer(auditAgent)
-  assert.equal(audit.label, "Book by contacting AMS")
-  assert.equal(audit.primaryLabel, "Book your $49 marketing audit")
-  assert.equal(audit.primaryHref, "/contact")
+  assert.equal(audit.label, "Inquiries welcome")
+  assert.equal(audit.primaryLabel, "Ask about the $49 audit")
+  assert.equal(audit.primaryHref, "/contact?topic=audit")
 })
 
 test("unfinished agents never receive a fabricated standalone checkout", () => {

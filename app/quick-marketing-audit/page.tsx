@@ -57,8 +57,8 @@ export default async function QuickMarketingAuditPage() {
                   </Button>
                 ) : (
                   <Button asChild size="lg">
-                    <Link href="/contact">
-                      Book your $49 marketing audit
+                    <Link href="/contact?topic=audit">
+                      Ask about the $49 audit
                       <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                   </Button>
@@ -71,7 +71,7 @@ export default async function QuickMarketingAuditPage() {
               <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                 <span className="inline-flex items-center gap-2">
                   <Clock3 className="h-4 w-4 text-primary" />
-                  Delivery target: {QUICK_MARKETING_AUDIT.deliveryWindow}
+                  {checkoutReady ? <>Delivery target of {QUICK_MARKETING_AUDIT.deliveryWindow}</> : "Checkout is paused. Ask about availability."}
                 </span>
                 <span className="inline-flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-primary" />
@@ -104,16 +104,16 @@ export default async function QuickMarketingAuditPage() {
                   </div>
                 ) : (
                   <div className="rounded-lg border border-border/70 bg-muted/20 p-4">
-                    <p className="font-medium">Book by getting in touch.</p>
+                    <p className="font-medium">Have a question about the audit?</p>
                     <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                      Checkout is currently paused while fulfillment is re-verified. No payment is accepted until verification is complete. Send a message or email{" "}
-                      <a className="underline underline-offset-4" href={AMS_PUBLIC_EMAIL_HREF}>
+                      Checkout is currently paused while fulfillment is re-verified. No payment is accepted until verification is complete. Write to{" "}
+                      <a className="underline underline-offset-4 [overflow-wrap:anywhere]" href={AMS_PUBLIC_EMAIL_HREF}>
                         {AMS_PUBLIC_EMAIL}
                       </a>{" "}
-                      to request the audit. No payment is taken on this page.
+                      to discuss your goals.
                     </p>
                     <Button asChild className="mt-4 w-full">
-                      <Link href="/contact">Get in touch</Link>
+                      <Link href="/contact?topic=audit">Ask about the audit</Link>
                     </Button>
                   </div>
                 )}
@@ -135,15 +135,17 @@ export default async function QuickMarketingAuditPage() {
           <section className="grid gap-6 lg:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle>What happens next</CardTitle>
-                <CardDescription>A simple delivery process.</CardDescription>
+                <CardTitle>{checkoutReady ? "What happens next" : "How the audit will work"}</CardTitle>
+                <CardDescription>{checkoutReady ? "A simple delivery process." : "An inquiry does not start an order."}</CardDescription>
               </CardHeader>
               <CardContent>
                 <ol className="space-y-4 text-sm text-muted-foreground">
                   <li><strong className="text-foreground">1. Get in touch.</strong> Tell AMS about the business and the marketing problem you want reviewed.</li>
                   <li><strong className="text-foreground">2. Review.</strong> AMS looks at positioning, offer, website or social presence, and the challenge you identified.</li>
                   <li><strong className="text-foreground">3. Build.</strong> Findings become specific fixes, stronger copy, and a 7-day action plan.</li>
-                  <li><strong className="text-foreground">4. Deliver.</strong> Once work begins, delivery is targeted within 48 hours.</li>
+                  {checkoutReady && (
+                    <li><strong className="text-foreground">4. Deliver.</strong> Once work begins, delivery is targeted within 48 hours.</li>
+                  )}
                 </ol>
               </CardContent>
             </Card>
@@ -155,7 +157,7 @@ export default async function QuickMarketingAuditPage() {
               </CardHeader>
               <CardContent className="space-y-4 text-sm text-muted-foreground">
                 <p>
-                  The audit is deliberately simple: you get the deliverable described on this page, written so a busy owner can use it.
+                  The audit focuses on changes a busy owner can make in a week.
                 </p>
                 <p>
                   This service covers the outcome described here. It does not promise specific rankings, leads, or revenue.

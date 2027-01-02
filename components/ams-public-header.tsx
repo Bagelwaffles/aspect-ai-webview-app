@@ -60,7 +60,7 @@ export function AmsPublicHeader() {
             Sign in
           </Link>
           <Link href="/quick-marketing-audit" className="ams-public-cta">
-            Book $49 audit
+            Review $49 audit
           </Link>
           <button
             ref={toggle}
@@ -98,7 +98,7 @@ export function AmsPublicHeader() {
             Sign in
           </Link>
           <Link href="/quick-marketing-audit" className="ams-public-cta" onClick={() => setOpen(false)}>
-            Book your $49 marketing audit
+            Review the $49 marketing audit
           </Link>
         </nav>
       </div>

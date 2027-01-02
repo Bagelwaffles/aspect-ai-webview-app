@@ -64,7 +64,7 @@ const faqs = (auditReady: boolean, plansReady: boolean) => [
   },
   {
     q: "Can I pay on the website today?",
-    a: auditReady || plansReady ? "Check the pricing page for current availability by offer." : "Online checkout is not open yet. Use the contact form or email to book the audit or ask a question. No payment is taken on this site while checkout stays closed.",
+    a: auditReady || plansReady ? "Check the pricing page for current availability by offer." : "Online checkout is not open yet. Use the contact form or email to ask about the audit. No payment is taken on this site while checkout stays closed.",
   },
   {
     q: "What are the monthly plans?",
@@ -103,7 +103,7 @@ export default async function HomePage() {
             </p>
             <div className={styles.actions}>
               <Link className={styles.primary} href="/quick-marketing-audit">
-                Book your $49 marketing audit
+                {auditReady ? "Book your $49 marketing audit" : "Review the $49 audit"}
               </Link>
               <Link className={styles.secondary} href="/contact">
                 Get in touch
@@ -115,6 +115,7 @@ export default async function HomePage() {
             <h2>Quick Marketing Audit</h2>
             <p>A focused review of your current marketing, with practical next steps you can use this week.</p>
             <p className={styles.price}>$49</p>
+            {!auditReady && <p>Checkout is paused. Questions are welcome.</p>}
             <ul>
               {QUICK_MARKETING_AUDIT.deliverables.map((item) => (
                 <li key={item}>{item}</li>
@@ -245,12 +246,12 @@ export default async function HomePage() {
 
         <section className={`${styles.wrap} ${styles.final}`}>
           <p className={styles.kicker}>Next step</p>
-          <h2>Book your $49 marketing audit.</h2>
+          <h2>Have a question about the $49 audit?</h2>
           <p>
-            Tell us about the business and we will follow up. You can also email {AMS_PUBLIC_EMAIL} directly.
+            Tell us what you want to improve. You can also email {AMS_PUBLIC_EMAIL} directly.
           </p>
           <div className={styles.actions}>
-            <Link className={styles.primary} href="/contact">Get in touch</Link>
+            <Link className={styles.primary} href="/contact?topic=audit">Ask about the audit</Link>
             <a className={styles.secondary} href={AMS_AUDIT_MAILTO}>Email us about the $49 audit</a>
             <a className={styles.secondary} href={AMS_CONTACT_MAILTO}>Email AMS</a>
           </div>

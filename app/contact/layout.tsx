@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 
 const title = "Contact | Aspect Marketing Solutions"
 const description =
-  "Contact Aspect Marketing Solutions to book a $49 marketing audit or ask a question. Founder-led help from Edmonton, Kentucky."
+  "Contact Aspect Marketing Solutions with a question about the $49 marketing audit or your business. Founder-led help from Edmonton, Kentucky."
 const url = "https://www.aspectmarketingsolutions.app/contact"
 
 export const metadata: Metadata = {

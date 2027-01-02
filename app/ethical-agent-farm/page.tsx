@@ -121,16 +121,16 @@ export default async function EthicalAgentFarmPage() {
                   <CardDescription>One-time service</CardDescription>
                   <CardTitle>Quick Marketing Audit</CardTitle>
                 </div>
-                <Badge>{auditCheckoutLive ? "Public paid service" : "Book by contacting AMS"}</Badge>
+                <Badge>{auditCheckoutLive ? "Public paid service" : "Inquiries welcome"}</Badge>
               </div>
               <CardDescription className="leading-6">
-                The $49 audit includes five problems, five fixes, stronger messaging, one promotional post, and a practical 7-day action plan. {auditCheckoutLive ? "Delivery is targeted within 48 hours." : "Online checkout is not open yet; book by getting in touch."}
+                The $49 audit includes five problems, five fixes, stronger messaging, one promotional post, and a practical 7-day action plan. {auditCheckoutLive ? "Delivery is targeted within 48 hours." : "Checkout is paused. Contact us to ask about availability."}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Button asChild className="w-full">
-                <Link href={auditCheckoutLive ? "/quick-marketing-audit" : "/contact"}>
-                  {auditCheckoutLive ? "Get my audit — $49" : "Book your $49 marketing audit"} <ArrowRight className="ml-2 h-4 w-4" />
+                <Link href={auditCheckoutLive ? "/quick-marketing-audit" : "/contact?topic=audit"}>
+                  {auditCheckoutLive ? "Get my audit — $49" : "Ask about the $49 audit"} <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
             </CardContent>

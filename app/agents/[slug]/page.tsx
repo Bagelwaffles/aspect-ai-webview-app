@@ -51,8 +51,8 @@ function salesSteps(
   if (mode === "one-time" && !checkoutAvailable) {
     return [
       ["1", "Review the audit offer", "See the intended scope and deliverables for the $49 Quick Marketing Audit."],
-      ["2", "Get in touch", "Book the audit by contacting AMS. No payment is taken on this page while checkout is closed."],
-      ["3", "Receive the plan", "You get specific fixes, stronger messaging, and a practical 7-day action plan."],
+      ["2", "Get in touch", "Ask AMS about the audit. No payment is taken on this page while checkout is closed."],
+      ["3", "Review availability", "Check the audit page for updates. An inquiry does not place an order."],
     ]
   }
 

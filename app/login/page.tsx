@@ -1,6 +1,7 @@
 import { AmsPublicHeader } from "@/components/ams-public-header"
 import { AmsPublicFooter } from "@/components/ams-public-footer"
 import { getServerSession } from "next-auth"
+import Link from "next/link"
 import { redirect } from "next/navigation"
 import { headers } from "next/headers"
 import { ShieldCheck } from "lucide-react"
@@ -75,12 +76,15 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             </div>
           ) : (
             <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">
-              Sign-in is temporarily unavailable. Please try again later or contact AMS.
+              Sign-in is temporarily unavailable. Please try again later.
             </div>
           )}
           {params.error && (
             <p className="text-sm text-destructive">Sign-in failed. No access was granted.</p>
           )}
+          <Link href="/contact" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            Contact AMS without signing in
+          </Link>
         </CardContent>
       </Card>
     </main>
